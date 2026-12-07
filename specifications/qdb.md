@@ -77,7 +77,7 @@ Backend-specific physical types may differ. Normalize values into the existing p
 
 QDB 0.2.0 replaces the independent report schema counter with a producer component SemVer, replaces the export-format counter with `qdb_version`, and exposes the latest immutable migration identifier instead of a database schema-version counter. Migration 0003 converts legacy numeric report versions into the sentinel `0.0.0+legacy-schema.N`; this explicitly records that the original producer SemVer was unavailable.
 
-The migration and API changes passed [QDB CI run 47942030299](https://github.com/quosep/qdb/actions/runs/47942030299), including Rust formatting, the test suite, Clippy, SQLite migrations, and PostgreSQL migration tests. PostgreSQL remains an internal migration/bootstrap path, not a supported selectable backend.
+The migration and API changes passed [QDB CI run 47943831718](https://github.com/quosep/qdb/actions/runs/47942030299), including Rust formatting, the test suite, Clippy, SQLite migrations, and PostgreSQL migration tests. PostgreSQL remains an internal migration/bootstrap path, not a supported selectable backend.
 
 ## 7. Explicit non-goals
 
