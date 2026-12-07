@@ -32,7 +32,7 @@ Do not maintain independent versions for project-owned compatibility boundaries 
 
 ## Documentation drift found
 
-QProof's Lean descriptor version fields have been removed (QProof 0.3.0). QOpt 0.4.0 no longer exposes fingerprint-format counters and binds candidate fingerprints to QOpt SemVer plus QProof SemVer. QShrink 0.4.0 no longer exposes separate algorithm/fingerprint counters and binds circuit fingerprints to QShrink SemVer. PyQuosep 0.3.0 forwards the owning QShrink SemVer. QCI 0.3.0 now owns circuit/archive compatibility; downstream consumers have been repinned and their `ir_version` field accesses migrated. QOrchestrator protocol, QExperiment, QDB, and QReport migrations remain pending.
+QProof's Lean descriptor version fields have been removed (QProof 0.3.0). QOpt 0.4.1 no longer exposes fingerprint-format counters and binds candidate fingerprints to QOpt SemVer plus QProof SemVer. QShrink 0.4.2 no longer exposes separate algorithm/fingerprint counters and binds circuit fingerprints to QShrink SemVer. PyQuosep 0.3.2 forwards the owning QShrink SemVer. QCI 0.3.0 now owns circuit/archive compatibility; downstream consumers have been repinned and their `ir_version` field accesses migrated. QOrchestrator protocol, QExperiment, QDB, and QReport migrations remain pending.
 
 ## Repository coverage
 
