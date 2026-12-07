@@ -72,7 +72,7 @@ Backend-specific physical types may differ. Normalize values into the existing p
 
 ## 6. Validation and current CI note
 
-The repository has a shared backend-contract test suite for public domain behavior and separate PostgreSQL migration tests. The latest observed `main` workflow run on 2026-12-06 failed at `cargo fmt --all -- --check` because `src/backend/postgres.rs` had formatting differences; the test and Clippy steps were skipped. This CI result does not establish a failure in the database behavior tests, but those suites were not executed by that run. Check the [current QDB Actions history](https://github.com/quosep/qdb/actions) before making a newer CI claim.
+The repository has a shared backend-contract test suite for public domain behavior and separate PostgreSQL migration tests. An earlier `main` workflow run failed at `cargo fmt --all -- --check` because `src/backend/postgres.rs` had formatting differences; that formatting issue was corrected in commit `6f5357bbdfce503998d74a281d1b8e943eab4335`. The failed run skipped tests and Clippy, so it did not establish a failure in database behavior. The post-fix workflow is tracked in the [QDB Actions history](https://github.com/quosep/qdb/actions); consult that page for its current result.
 
 ## 7. Explicit non-goals
 
