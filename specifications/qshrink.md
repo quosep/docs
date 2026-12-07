@@ -181,16 +181,16 @@ pub fn shrink(
 - Oracle calls are sequential in deterministic candidate order. No speculative or parallel calls are made in the MVP.
 - Every candidate is structurally validated before evaluation. Invalid candidates are recorded as rejected without consuming an oracle call.
 - Only FAIL candidates replace the best-known circuit. PASS and unresolved INCONCLUSIVE candidates never do.
-- A result distinguishes baseline failure confirmation, completed 1-minimality, and incomplete termination. It includes machine-readable termination, algorithm/fingerprint versions, original/final fingerprints and sizes, oracle-call and candidate-outcome counts, elapsed time, the effective configuration, and the optional trace.
+- A result distinguishes baseline failure confirmation, completed 1-minimality, and incomplete termination. It includes machine-readable termination, QShrink SemVer, original/final fingerprints and sizes, oracle-call and candidate-outcome counts, elapsed time, the effective configuration, and the optional trace.
 - Cancellation is cooperative. It is checked before and after each oracle call, but an in-flight call is not forcibly interrupted by QShrink; the caller controls any process-level timeout. The wall-time limit is likewise checked before and after calls.
 - Optional oracle identity/version/configuration metadata is supplied by the caller and copied into the result. QShrink does not serialize oracle objects or require a built-in simulator.
 
-The initial Rust implementation exposes the conceptual contract above. Its algorithm version and fingerprint version are returned with the result. Fingerprint version 1 uses SHA-256 over the QCI fields in stored order, including version, qubit/classical-bit counts, feature declarations, ordered operations, operands, parameters (binary64 bit patterns), controls, and operation IDs. This digest identifies a concrete circuit representation; it is not a semantic-equivalence proof and is not a wire format. The trace stores candidate fingerprints, reduction kind, oracle outcome, and acceptance. This specification does not require JSON or Serde.
+The initial Rust implementation exposes the conceptual contract above. Results report QShrink SemVer; algorithm behavior and fingerprint identity are governed by that component version. The SHA-256 circuit fingerprint covers QCI fields in stored order, including the QCI component version, qubit/classical-bit counts, feature declarations, ordered operations, operands, parameters (binary64 bit patterns), controls, and operation IDs. This digest identifies a concrete circuit representation; it is not a semantic-equivalence proof and is not a wire format. The trace stores candidate fingerprints, reduction kind, oracle outcome, and acceptance. This specification does not require JSON or Serde.
 
 
-### 9.1 Deterministic algorithm version 1
+### 9.1 Deterministic baseline algorithm
 
-The initial implementation reports `algorithm_version = 1` and uses this fixed order:
+The initial implementation uses this fixed order. Changes to the algorithm's public behavior are governed by QShrink SemVer:
 
 1. Evaluate the original circuit.
 2. Perform contiguous-range deletion. Start with granularity 2; divide the current operation sequence into contiguous chunks of size `ceil(operation_count / granularity)`; test chunks from left to right. After an accepted deletion, reduce granularity by one (minimum 2) and restart. If no chunk is accepted, double granularity up to the operation count. Stop when every single-operation chunk has been tried without an accepted reduction.
@@ -205,9 +205,9 @@ QShrink remains implementation-agnostic and has no runtime dependency on QSim. T
 
 The adapter interface is currently test-local, not a stable public QShrink API. Portable external-process adapters, structured failure diagnostics, and persisted regression fixtures remain future work.
 
-## 9.3 Regression fixture format v1
+## 9.3 Regression fixture
 
-QShrink's initial regression fixture format is UTF-8 TOML with the root marker `format = "quosep.qshrink-regression"` and integer `format_version = 1`. A fixture contains:
+QShrink's regression fixture is UTF-8 TOML with the stable root type marker `format = "quosep.qshrink-regression"`. Fixture compatibility is governed by the QShrink SemVer recorded in its `[tools]` section; there is no independent fixture-format version. A fixture contains:
 
 - `tools`: QCI IR version, QCI/QSim/QShrink crate versions, and immutable source revisions;
 - `oracle`: stable adapter identity/version, shot count, seed, comparison threshold, and adapter-specific settings;
@@ -219,7 +219,7 @@ QShrink's initial regression fixture format is UTF-8 TOML with the root marker `
 
 Each circuit records its IR version, qubit/classical-bit counts, required/optional feature declarations, and ordered operations. Operation entries use explicit `kind` values (`gate`, `measure`, `reset`, `barrier`) and the corresponding QCI operands. Gate entries record targets, parameters, controls, and optional operation ID. TOML is a fixture/documentation format only; it does not change QCI's in-process model or introduce JSON/Serde support into QCI.
 
-The v1 parser currently lives in QShrink integration tests and is not yet a stable public reader/writer API. The v1 format records a minimal runtime environment and structured comparison diagnostics. Runner image digests, OS/kernel details, CPU/GPU identity, stderr, and attached tool logs remain deferred. A breaking fixture schema change MUST increment `format_version`.
+The parser currently lives in QShrink integration tests and is not yet a stable public reader/writer API. The fixture records a minimal runtime environment and structured comparison diagnostics. Runner image digests, OS/kernel details, CPU/GPU identity, stderr, and attached tool logs remain deferred. A breaking fixture schema change MUST be reflected in QShrink's SemVer.
 
 ## 10. QCI compatibility boundary
 
