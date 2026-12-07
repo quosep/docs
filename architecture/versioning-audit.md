@@ -18,8 +18,8 @@ Do not maintain independent versions for project-owned compatibility boundaries 
 | QOpt (quosep/qopt) | RewriteCandidate.fingerprint_version; candidate fingerprint format revisions | QOpt-owned candidate identity encoding | **Migrated in 0.4.0.** Removed the independent field; fingerprint identity now includes QOpt SemVer and QProof SemVer. |
 | QShrink (quosep/qshrink) | FINGERPRINT_VERSION, SHRINK_ALGORITHM_VERSION, result algorithm_version/fingerprint_version | QShrink-owned fingerprint and algorithm behavior | **Migrated in 0.4.0.** Removed independent fields; result and fingerprint identity use QShrink SemVer. |
 | QShrink (quosep/qshrink) | OracleMetadata.version | Caller-owned external oracle identity/version | **Retain.** The oracle is supplied by the caller and is not owned/versioned by QShrink. |
-| QCI (quosep/qci) | IR_VERSION and serialized Circuit.ir_version | QCI-owned semantic IR contract | **Migrate.** Use QCI SemVer in serialized provenance and remove the independent IR version after updating all producers, consumers, fixtures, and adapters together. |
-| QCI (quosep/qci) | ARCHIVE_PROFILE_VERSION and archive magic/profile | QCI-owned binary archive contract | **Pending.** Govern compatibility with QCI SemVer and migration logic; retain only non-version magic needed for format detection. |
+| QCI (quosep/qci) | IR_VERSION and serialized Circuit.ir_version | QCI-owned semantic IR contract | **Migrated in 0.3.0.** Circuit.qci_version carries the exact component SemVer; old IR_VERSION is removed. |
+| QCI (quosep/qci) | ARCHIVE_PROFILE_VERSION and archive magic/profile | QCI-owned binary archive contract | **Migrated in 0.3.0.** Independent archive profile counter/tag removed; archived Circuit.qci_version governs compatibility, while stable magic bytes only identify the encoding. |
 | QOrchestrator (quosep/qorchestrator) | Cap'n Proto protocolVersion; job-control protocol v1 | QOrchestrator-owned wire contract | **Pending.** Govern compatibility with QOrchestrator SemVer and remove duplicate protocol version fields. |
 | QExperiment (quosep/qexperiment) | PROTOCOL_VERSION / Experiment.protocol_version | QExperiment-owned protocol contract | **Pending.** Govern compatibility with QExperiment SemVer and remove duplicate protocol version fields. |
 | QExperiment (quosep/qexperiment) | DOCUMENT_SCHEMA_VERSION / JSON schema_version | QExperiment-owned serialized document contract | **Pending.** Govern compatibility with QExperiment SemVer; retain migration identifiers, not a second schema version. |
@@ -32,7 +32,7 @@ Do not maintain independent versions for project-owned compatibility boundaries 
 
 ## Documentation drift found
 
-QProof's Lean descriptor version fields have been removed (QProof 0.3.0). QOpt 0.4.0 no longer exposes fingerprint-format counters and binds candidate fingerprints to QOpt SemVer plus QProof SemVer. QShrink 0.4.0 no longer exposes separate algorithm/fingerprint counters and binds circuit fingerprints to QShrink SemVer. PyQuosep 0.3.0 forwards the owning QShrink SemVer. QCI, QOrchestrator, QExperiment, QDB, and QReport migrations remain pending.
+QProof's Lean descriptor version fields have been removed (QProof 0.3.0). QOpt 0.4.0 no longer exposes fingerprint-format counters and binds candidate fingerprints to QOpt SemVer plus QProof SemVer. QShrink 0.4.0 no longer exposes separate algorithm/fingerprint counters and binds circuit fingerprints to QShrink SemVer. PyQuosep 0.3.0 forwards the owning QShrink SemVer. QCI 0.3.0 now owns circuit/archive compatibility; downstream consumers have been repinned and their `ir_version` field accesses migrated. QOrchestrator protocol, QExperiment, QDB, and QReport migrations remain pending.
 
 ## Repository coverage
 
@@ -44,7 +44,7 @@ Implementation-bearing repositories were checked for version-bearing source/docu
 
 1. **Completed:** Remove QProof per-rule version fields, bump QProof to 0.3.0, and update QOpt/QShrink pins to the new catalog source.
 2. **Completed:** QOpt/QShrink fingerprint and algorithm counters were removed in QOpt 0.4.0 and QShrink 0.4.0; pyquosep 0.3.0 exposes the owning QShrink SemVer. QShrink's regression fixture no longer has an independent format_version.
-3. Migrate QCI IR/archive identifiers, QOrchestrator wire protocol, QExperiment protocol/document fields, QDB persisted-format fields, and QReport document fields to their owning component SemVer. Preserve ordered migration IDs and external caller-owned versions.
+3. **QCI completed:** QCI 0.3.0 now governs circuit and archive compatibility; update all downstream consumers and fixtures. Migrate QOrchestrator wire protocol, QExperiment protocol/document fields, QDB persisted-format fields, and QReport document fields to their owning component SemVer. Preserve ordered migration IDs and external caller-owned versions.
 4. Update all consumers, fixtures, and docs in lockstep; retain exact Git commit provenance for reproducibility.
 5. Add repository-level checks that prevent new project-owned duplicate version fields.
 
