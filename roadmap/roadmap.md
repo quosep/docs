@@ -52,6 +52,7 @@
 - [x] Verify arbitrary-width computational-basis statevectors, local single-qubit operator embedding, embedded identity action, and generic sequence-context lifting.
 - [x] Prove embedded-operator composition and instantiate n-qubit circuit-context preservation for all v1 rewrite rules.
 - [x] Formalize QCI positive/negative control predicates, target-disjoint controlled single-qubit composition, and controlled v1 rewrite contexts for all six v1 rules.
+- [x] Formalize arbitrary-angle Rx/Ry/Rz inverse pairs in arbitrary-width contexts and exact Rz angle composition; Rx/Ry composition and general symbolic rotation algebra remain deferred.
 - [x] Export the canonical versioned rewrite catalog through a runtime-free Rust crate, with CI checking theorem-reference names against the Lean source and a separate Lean build/axiom audit.
 
 **Verification status:** The initial single-qubit context extension passed in [run 47461773458](https://github.com/quosep/qproof/actions/runs/47461773458). The arbitrary-width statevector and embedded-operator foundation passed in [run 47476066137](https://github.com/quosep/qproof/actions/runs/47476066137). Embedded-operator composition and the rule-specific n-qubit context theorems for all six v1 rules passed build and the 289-declaration axiom audit in [run 47476612215](https://github.com/quosep/qproof/actions/runs/47476612215). The subsequent controlled-gate extension, including positive/negative predicates, target-disjoint composition, and six rule-specific controlled-context theorems, passed Lean build and axiom audit in [run 47478814844](https://github.com/quosep/qproof/actions/runs/47478814844). The accepted axiom set remains `propext`, `Classical.choice`, and `Quot.sound`.
@@ -61,7 +62,7 @@
 ## Phase 4 — qopt foundation
 
 - [x] Generate proposal-only candidates using explicit, versioned QProof rule metadata.
-- [ ] Prototype e-graph/equality-saturation only where it helps; not required for the initial MVP.
+- [x] Implement a bounded e-graph/equality-saturation core and QCI adapter with explicit resource limits, proof gating, structural extraction costs, and provenance.
 - [ ] Add backend-aware cost estimates and uncertainty reporting.
 - [x] Reject or visibly label candidates whose proof metadata is missing, stale, or incompatible; local proof status is Verified against the pinned QProof revision, which passed Lean compilation and the axiom-audit policy.
 - [x] Add arbitrary-width QCI circuit-context proof gating for parameter-free I/X/Y/Z/H/S/Sdg single-qubit gates, including positive/negative controls with identical pair predicates; unsupported contexts remain Unavailable and untrusted catalogs remain Unverified.
@@ -80,7 +81,7 @@
 - [ ] Prototype MPS/tensor-network execution for favorable structures.
 - [ ] Evaluate decision diagrams and other representations experimentally.
 - [x] Add QSim backend capability declarations and preflight checks.
-- [ ] Keep QSim execution and capability declarations independent of planner policy.
+- [x] Keep QSim execution and capability declarations independent of planner policy.
 - [ ] Differential-test backends on overlapping tractable workloads.
 
 **Exit criteria:** each backend publishes tested capabilities and benchmark evidence; QSim rejects unsupported execution requests before allocating execution state. Backend selection is handled by QPlanner.
@@ -126,7 +127,8 @@
 - [x] Add initial QCI Rust-to-Lean conformance fixtures for supported gate names/operator mapping, operation-array order, and positive/negative control representation.
 - [x] Check stable RuleId and rule-version alignment between the Rust catalog export and Lean catalog in [QProof CI run 47481308590](https://github.com/quosep/qproof/actions/runs/47481308590).
 - [ ] Extend conformance fixtures to exhaustive target/control index bounds and broader QCI semantics.
-- [ ] Extend QProof semantics to multi-qubit gates, beginning with CZ and SWAP, before claiming those operations as proof-covered.
+- [x] Formalize arbitrary-width CZ and SWAP involutions and controlled-SWAP cancellation with arbitrary prefix/suffix context lifting.
+- [ ] Extend the formal model to controlled-CZ, general controlled two-qubit operators, and a general tensor-product operator algebra.
 - [ ] Formalize measurement and reset semantics before adding proof-aware shrinking or execution claims involving those operations.
 - [ ] Define QSim reference-semantics and backend-refinement obligations; keep differential tests as separate implementation evidence.
 - [ ] Evaluate QPlanner policy invariants and QOrchestrator lifecycle invariants for formalization after their contracts stabilize.
@@ -157,11 +159,14 @@ A successful result on one family must not be generalized to arbitrary circuits.
 - [x] Escape ordinary text and make caller-authored LaTeX an explicit trusted-source type.
 - [x] Enable quantikz and physics by default; allow braket as a mutually exclusive alternative because the notation packages overlap.
 - [x] Keep TeX compilation outside the library boundary; document explicit caller-controlled latexmk invocation.
-- [ ] Add versioned adapters for QSim execution outputs, QPlanner plans, QOpt candidates, QProof evidence, QShrink traces, benchmark records, and QOrchestrator jobs.
+- [x] Add opt-in typed in-process adapters for QCI circuits, QSim outputs, QPlanner plans, QOpt applications, QProof audits, and QShrink results.
+- [ ] Add versioned cross-language adapters for benchmark records and QOrchestrator jobs.
 - [ ] Add richer QCI-to-quantikz generation and golden .tex fixtures.
 - [ ] Add optional PDF compilation integration with an explicit, reproducible TeX toolchain.
 
-**Implementation verified:** The initial source generator passes formatting, Clippy with warnings denied, and all tests in [QReport CI run 47483756883](https://github.com/quosep/qreport/actions/runs/47483756883), commit `d2895ab7245f8bbbf97088c62966cd0757d52c10`. This verifies Rust-side source generation and validation only; TeX-engine compilation and platform-artifact adapters are not yet verified.\n\n**Exit criteria:** A caller can produce a reproducible LaTeX report from versioned platform artifacts, with provenance preserved and no false claims about proof or execution guarantees. Initial source generation is implemented; artifact adapters and real TeX compilation validation remain pending.
+**Implementation verified:** QReport currently emits LaTeX, versioned JSON v1, standalone HTML, and normalized CSV. Its opt-in typed adapters cover QCI, QSim, QPlanner, QOpt, QProof, and QShrink, including circuit metrics, selected rewrite provenance, proof audits, and shrink traces. Latest observed QReport main CI passes in [run 47631221703](https://github.com/quosep/qreport/actions/runs/47631221703). TeX-engine compilation, PDF integration, benchmark adapters, QOrchestrator adapters, and a stable cross-language artifact schema remain pending.
+
+**Exit criteria:** The in-process report assembly and typed component adapters are implemented; reproducible TeX-engine/PDF validation and versioned external artifact interchange remain future work.
 
 
 ## Phase 10 — quosep vertical integration
@@ -176,7 +181,8 @@ A successful result on one family must not be generalized to arbitrary circuits.
 - [x] Document the bounded OpenQASM 3 import/export boundary and its explicit unsupported constructs.
 - [x] Move typed in-process report adapters for QCI, QSim, QPlanner, QOpt/QProof, and QShrink into QReport's optional `platform-adapters` feature; quosep consumes those public adapters.
 - [ ] Define stable versioned artifact schemas for cross-process and cross-language interchange.
-- [x] Connect QOpt proposal generation to the pinned QProof v1 catalog; report stable rule IDs, theorem references, local/context proof statuses, source indices, and fingerprints without applying proposals.
+- [x] Connect QOpt proposal generation to the pinned QProof v1 catalog; report stable rule IDs, theorem references, local/context proof statuses, source indices, and fingerprints.
+- [x] Add explicit fingerprint-selected candidate application and bounded proof-gated QCI equality saturation; export new circuits with rewrite and per-operation provenance.
 - [x] Connect QShrink to a caller-owned QSim trajectory oracle; preserve a deterministic measurement predicate and emit minimization status plus reduction trace.
 - [ ] Add explicit external QCUDA registration and hardware-gated integration validation.
 - [x] Define and integrate the bounded QCI 1.0-compatible OpenQASM 3 interchange adapter into the `quosep` CLI (`validate --input`, `run --input`, and `export --format openqasm3`).
@@ -204,13 +210,14 @@ A successful result on one family must not be generalized to arbitrary circuits.
 - [x] Add Rust Cap'n Proto round-trip tests for `queryResult` requests and all result payload variants: state vector, trajectory, stabilizer, ordered detailed shots, aggregated counts, and external artifact descriptors.
 - [x] Evaluate the available Erlang Cap'n Proto binding and record the decision not to adopt it as a production dependency without an OTP/schema compatibility audit (ADR 0008).
 - [x] Add an isolated CI prototype that generates QCI and job BEAM modules, verifies bidirectional Rust↔BEAM `queryResult` fixtures, and decodes a Rust-produced nested state-vector result on Elixir 1.17.3 / OTP 27.2.
-- [ ] Select and implement the supervised Elixir↔Rust transport; generate/validate BEAM-facing bindings and add cross-language conformance fixtures.
+- [x] Implement injectable packet-4 Port transport primitives, request correlation/deadlines, and bounded frame validation; keep the codec pluggable and do not treat the CI-only BEAM parser as production-ready.
+- [ ] Qualify or implement a production BEAM Cap'n Proto codec and Rust sidecar, then complete cross-language conformance.
 - [ ] Implement the Rust executor adapter to QPlanner → QSim, optionally delegating local batches to Parallel.
 - [ ] Add stable execution IDs, downstream idempotency, and explicit completion/cancellation arbitration across the process boundary.
 - [ ] Define shared durable job ownership, leases/fencing, node membership, failure detection, and multi-node recovery before claiming distributed availability.
 - [ ] Prototype RDMA bulk-data transport only after the control-plane protocol and buffer lifetime rules are stable.
 
-**Implementation verified:** The v0.1 single-node OTP core is implemented in `quosep/qorchestrator`. The canonical QCI schema is vendored at the pinned commit and checked against upstream in CI. Rust Cap'n Proto bindings are generated and compiled from the QCI and job schemas, with round-trip coverage for result queries and every result payload variant, including complex amplitudes, measurement metadata, classical-register bit ordering, shot order, and external artifact integrity metadata. Schema compilation, Rust code generation and round-trip tests, formatting, and all 8 Elixir tests are CI-gated, including a fault-injection test that kills the Scheduler and verifies both the Task.Supervisor restart and persisted-job recovery. The expanded Rust protocol tests and all eight Elixir tests passed in [QOrchestrator CI run #63](https://github.com/quosep/qorchestrator/actions/runs/47496427264); the separate BEAM generation and bidirectional fixture probe passed in [run #75](https://github.com/quosep/qorchestrator/actions/runs/47497670249). The ecapnp-based BEAM binding probe, bidirectional queryResult fixtures, and Rust-to-BEAM nested state-vector result decoding pass in [QOrchestrator CI run #80](https://github.com/quosep/qorchestrator/actions/runs/47497926266). This is not a production dependency decision and still covers only one request union arm and one result payload variant. Full BEAM schema conformance, malformed-message/resource-limit tests, supervised runtime transport, and the QPlanner/QSim adapter remain pending. Cross-language execution and multi-node availability remain unimplemented.
+**Implementation verified:** The v0.1 single-node OTP core is implemented with DETS persistence, bounded admission and concurrency, supervised tasks, retries, cancellation, and restart recovery. Rust Cap'n Proto bindings and round-trip tests cover request/result schemas and all current result payload variants. The CI-only BEAM probe covers bidirectional `queryResult`, BEAM-to-Rust submit/cancel/status and reply variants, and additional result payload decoding. The runtime also has an injectable packet-4 Port owner with serialized writes, request correlation/deadlines, pending-call failure, and bounded Cap'n Proto frame validation. The codec remains injected: the experimental `ecapnp` parser is not production-qualified, and no Rust sidecar executable or live QPlanner/QSim/Parallel executor adapter exists. Latest observed QOrchestrator main CI passes in [run 47631399972](https://github.com/quosep/qorchestrator/actions/runs/47631399972). Multi-node execution and distributed persistence remain unimplemented.
 
 **Exit criteria:** The local scheduler reliably bounds concurrency and recovers interrupted local work under tested process failures. Cross-language integration is complete only when Cap'n Proto conformance tests and QPlanner/QSim adapter tests pass. Distributed execution is complete only when multi-node ownership, duplicate suppression, failure, cancellation, and storage recovery tests pass.
 
@@ -235,3 +242,16 @@ A successful result on one family must not be generalized to arbitrary circuits.
 **Status:** Design documented; QExperiment repository created but currently empty. No experiment schema, solver integration, new group-theoretic theorem set, category-theoretic model, or ZX-calculus integration is claimed as implemented.
 
 **Exit criteria:** QExperiment can reproduce a paired experiment from immutable inputs and recorded environment/configuration, distinguish correctness from performance, regenerate summaries from raw observations, and preserve links to QDB/QReport artifacts. Mathematical and solver milestones require explicit assumptions, versioned mappings, and tests or proofs appropriate to the evidence type.
+
+
+## Phase 13 — QDB SQLite persistence
+
+- [x] Implement the public asynchronous SQLite-backed database facade for experiments, runs, ordered events, results, serialized reports, and opaque artifacts.
+- [x] Add paginated/searchable reads, consistent experiment snapshots, and versioned self-contained experiment JSON export/import.
+- [x] Add artifact byte-length/checksum verification, SQLite integrity checks, WAL checkpoint controls, and consistent backup/restore.
+- [x] Separate SQLite connection, migration, transaction, row-decoding, and domain-query internals into backend modules.
+- [x] Add an internal PostgreSQL connection/migration bootstrap and CI service fixture.
+- [ ] Complete the PostgreSQL domain-query/transaction adapter and route the public Database facade through a backend-neutral contract.
+- [ ] Verify full SQLite/PostgreSQL backend-contract parity.
+
+**Current status:** The public API remains SQLite-only. The internal PostgreSQL module currently connects, applies migrations, and performs a health check; it is not a supported selectable backend. The latest observed QDB main CI run [47639844415](https://github.com/quosep/qdb/actions/runs/47639844415) failed at `cargo fmt --all -- --check` because `src/backend/postgres.rs` has rustfmt differences. Tests and Clippy were skipped, so that run gives no current result for either suite.
