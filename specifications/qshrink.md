@@ -2,11 +2,11 @@
 
 > **Status:** MVP contract v0.4; opt-in QProof-backed reduction integration, including arbitrary-context controlled-SWAP and single-qubit rewrites, CI-verified in [QProof CI](https://github.com/quosep/qproof/actions/runs/47779319946) and [QShrink CI](https://github.com/quosep/qshrink/actions/runs/47779392340).  
 > **Authority:** Subordinate to [Platform Direction](../vision/platform-direction.md), [Platform Architecture](../architecture/overview.md), and [QCI](../specifications/qci.md).  
-> **Implementation status:** Synchronous Rust MVP, opt-in QProof-backed exact-equivalence rewrites, and opt-in output-directed causal-cone analysis/candidate reduction are implemented for the supported QCI 1.0 straight-line core. Causal-cone candidates remain subject to QCI validation and the caller-owned FailureOracle.
+> **Implementation status:** Synchronous Rust MVP, opt-in QProof-backed exact-equivalence rewrites, and opt-in output-directed causal-cone analysis/candidate reduction are implemented for the supported QCI SemVer 0.3.0 straight-line core. Causal-cone candidates remain subject to QCI validation and the caller-owned FailureOracle.
 
 ## 1. Purpose
 
-QShrink reduces a QCI circuit while preserving a caller-defined failure predicate. The current MVP targets only the implemented QCI 1.0 straight-line core (`Gate`, `Measure`, `Reset`, and `Barrier`). It is not a general circuit compressor, a quantum-state compression algorithm, or a simulator. It is intended for debugging failures in parsers, compilers, optimizers, simulators, resource estimators, and cross-backend comparisons.
+QShrink reduces a QCI circuit while preserving a caller-defined failure predicate. The current MVP targets only the implemented QCI SemVer 0.3.0 straight-line core (`Gate`, `Measure`, `Reset`, and `Barrier`). It is not a general circuit compressor, a quantum-state compression algorithm, or a simulator. It is intended for debugging failures in parsers, compilers, optimizers, simulators, resource estimators, and cross-backend comparisons.
 
 It does not decide independently what counts as a bug. The caller supplies the failure oracle and the shrinker preserves the oracle's reported failure.
 
@@ -14,7 +14,7 @@ It does not decide independently what counts as a bug. The caller supplies the f
 
 A shrink request contains:
 
-- a structurally valid QCI 1.0 circuit;
+- a structurally valid QCI SemVer 0.3.0 circuit;
 - a caller-owned failure oracle;
 - an explicit reduction configuration, including an opt-in QProof rewrite operator (disabled by default);
 - execution limits (oracle-call budget, wall-time budget, and cancellation);
@@ -44,7 +44,7 @@ The planned reduction families are:
 4. **Parameter simplification:** move numeric parameters toward a declared set of simpler values.
 5. **Operand simplification:** simplify controls only when the resulting candidate remains structurally valid.
 
-Operation deletion, contiguous-range search, and unused-qubit removal are in the initial MVP. An optional QProof-backed semantic rewrite family is implemented for the currently verified subset. Output-directed causal-cone analysis and an opt-in causal-cone candidate reduction pass are also implemented for the supported QCI 1.0 straight-line core; this is a conservative pre-pass, not a replacement for the ordinary shrink operators or the FailureOracle. The current QCI core has no structured `if` operation or condition-expression model, so block deletion and output/condition reduction are not MVP features. Parameter simplification and broader operand rewrites remain deferred. Every proposed candidate is checked with QCI validation before the oracle is called.
+Operation deletion, contiguous-range search, and unused-qubit removal are in the initial MVP. An optional QProof-backed semantic rewrite family is implemented for the currently verified subset. Output-directed causal-cone analysis and an opt-in causal-cone candidate reduction pass are also implemented for the supported QCI SemVer 0.3.0 straight-line core; this is a conservative pre-pass, not a replacement for the ordinary shrink operators or the FailureOracle. The current QCI core has no structured `if` operation or condition-expression model, so block deletion and output/condition reduction are not MVP features. Parameter simplification and broader operand rewrites remain deferred. Every proposed candidate is checked with QCI validation before the oracle is called.
 
 Every candidate generator must be deterministic under a fixed request configuration and declare its preconditions. The shrinker validates every generated candidate before invoking the oracle.
 
@@ -52,7 +52,7 @@ Every candidate generator must be deterministic under a fixed request configurat
 
 The implementation exposes `analyze_causal_cone` and `shrink_with_causal_cone`. The caller must explicitly select observable final quantum wires and/or classical result bits through `CausalConeOutputs`; the analyzer does not infer the program's output contract.
 
-For the currently supported QCI 1.0 straight-line core, the backward analysis:
+For the currently supported QCI SemVer 0.3.0 straight-line core, the backward analysis:
 
 - follows gate target and control dependencies;
 - connects live classical outputs to their measurement operations and measured quantum wires;
@@ -141,7 +141,7 @@ Benchmarks must report input/output size, reduction operators, oracle cost and c
 
 The first MVP should contain:
 
-1. A synchronous, sequential API over the QCI 1.0 Rust `Circuit` type.
+1. A synchronous, sequential API over the QCI SemVer 0.3.0 Rust `Circuit` type.
 2. A caller-owned pluggable oracle interface with FAIL/PASS/INCONCLUSIVE outcomes.
 3. Operation deletion and contiguous-range search.
 4. Removal of one unreferenced qubit with consistent index remapping.
@@ -209,7 +209,7 @@ The adapter interface is currently test-local, not a stable public QShrink API. 
 
 QShrink's regression fixture is UTF-8 TOML with the stable root type marker `format = "quosep.qshrink-regression"`. Fixture compatibility is governed by the QShrink SemVer recorded in its `[tools]` section; there is no independent fixture-format version. A fixture contains:
 
-- `tools`: QCI IR version, QCI/QSim/QShrink crate versions, and immutable source revisions;
+- `tools`: QCI SemVer, QCI/QSim/QShrink crate versions, and immutable source revisions;
 - `oracle`: stable adapter identity/version, shot count, seed, comparison threshold, and adapter-specific settings;
 - `original`: the original QCI circuit;
 - `expected_minimal`: the expected reduced QCI circuit;
