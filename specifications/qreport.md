@@ -1,6 +1,6 @@
 # QReport — LaTeX Report Generation
 
-> **Status:** LaTeX, JSON v1, standalone HTML, normalized CSV, structural circuit analysis, selected-optimization reports, proof audits, simulation summaries, and reproducibility metadata are implemented. Formatting, Clippy with warnings denied, and all tests pass in [QReport CI run 47605815915](https://github.com/quosep/qreport/actions/runs/47631221703).
+> **Status:** LaTeX, JSON v1, standalone HTML, normalized CSV, structural circuit analysis, selected-optimization reports, proof audits, simulation summaries, and reproducibility metadata are implemented. Formatting, Clippy with warnings denied, and all tests pass in [QReport CI run 47605815915](https://github.com/quosep/qreport/actions/runs/47779373549).
 
 ## 1. Responsibility
 
