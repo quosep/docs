@@ -65,7 +65,7 @@ Do not treat shots inside one simulator invocation as independent process-level 
 
 ### 4.4 Correctness before performance
 
-A treatment is eligible for a performance comparison only after its declared correctness requirement is satisfied. Evidence may include QProof theorem evidence with rule/version/preconditions/revision, QCI validation, differential comparison against a reference backend, a caller-owned QShrink oracle, or explicit approximation-error bounds.
+A treatment is eligible for a performance comparison only after its declared correctness requirement is satisfied. Evidence may include QProof theorem evidence with QProof SemVer, source revision, stable rule ID, and preconditions, QCI validation, differential comparison against a reference backend, a caller-owned QShrink oracle, or explicit approximation-error bounds.
 
 These forms of evidence are not interchangeable. Sampled agreement is not a formal proof; a Lean theorem does not by itself prove a concrete Rust/CUDA implementation refines its model; a failure oracle establishes only the predicate it evaluates. Unknown, unsupported, or inconclusive correctness must remain visible and must not be counted as a successful speedup.
 
@@ -73,7 +73,7 @@ These forms of evidence are not interchangeable. Sampled agreement is not a form
 
 ### QOpt rewrite impact
 
-Compare an unchanged baseline with a selected rewrite or declared rewrite set. Record source/output fingerprints, candidate fingerprints, stable rule IDs/versions, QProof catalog revision, proof statuses, structural metrics, and execution measurements if relevant. Keep predicted cost-model changes separate from measured runtime/resource changes: fewer gates do not automatically mean faster execution.
+Compare an unchanged baseline with a selected rewrite or declared rewrite set. Record source/output fingerprints, candidate fingerprints, stable rule IDs, QProof SemVer, and QProof source revision, proof statuses, structural metrics, and execution measurements if relevant. Keep predicted cost-model changes separate from measured runtime/resource changes: fewer gates do not automatically mean faster execution.
 
 ### QShrink reduction impact
 
