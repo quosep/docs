@@ -1,6 +1,6 @@
 # QReport — LaTeX Report Generation
 
-> **Status:** LaTeX, JSON v1, standalone HTML, normalized CSV, structural circuit analysis, selected-optimization reports, proof audits, simulation summaries, and reproducibility metadata are implemented. Formatting, Clippy with warnings denied, and all tests pass in [QReport CI run 47605815915](https://github.com/quosep/qreport/actions/runs/47779373549).
+> **Status:** LaTeX, JSON v1, standalone HTML, normalized CSV, structural circuit analysis, selected-optimization reports, proof audits, simulation summaries, QExperiment report generation, and reproducibility metadata are implemented. Formatting, Clippy with warnings denied, and all tests pass in [QReport CI run 47605815915](https://github.com/quosep/qreport/actions/runs/47779373549).
 
 ## 1. Responsibility
 
@@ -54,7 +54,7 @@ Circuit depth uses an ASAP dependency schedule. Every gate, measurement, and res
 
 QReport also exposes `optimization_application_report` for QOpt's `SelectedOptimizationResult`. It records the selected rewrite rule IDs and candidate fingerprints, source operation indices, replacement operation counts, before/after structural deltas, and output-operation provenance. It consumes the result; it does not select candidates, apply rewrites, or re-run QProof. Proposal reports and applied-optimization reports remain distinct.
 
-These additions remain in-process typed Rust APIs. They do not yet define a stable serialized interchange schema.
+These additions remain in-process typed Rust APIs. The QExperiment adapter consumes validated experiment models and recorded paired summaries; it does not execute trials or infer missing values. QReport's own JSON output remains a versioned report envelope.
 
 ## 6. Output formats and reproducibility metadata
 
@@ -73,14 +73,14 @@ JSON is currently an output format, not a deserialization contract. In particula
 
 The default QReport build remains independent of QCI and QSim. The opt-in `platform-adapters` feature adds typed in-process adapters for QCI, QSim, QPlanner, QOpt, and QShrink. It exposes `execution_report`, `optimization_report`, `proof_report`, and `shrink_report`; the proof-audit view is derived from QOpt candidate results and preserves catalog revision, theorem references, local/context proof states, and rejected candidates. It does not invoke Lean or independently verify proofs. The other adapters preserve backend identity, planner selection reason, execution mode, QShrink completion status, oracle trace, and caller-provided oracle description where available.
 
-The execution adapter summarizes state-vector dimension and norm, trajectory measurement/register data, stabilizer diagnostics, and per-outcome shot counts instead of embedding a potentially very large Debug dump of the complete simulator state.
+The execution adapter summarizes state-vector dimension and norm, trajectory measurement/register data, stabilizer diagnostics, and per-outcome shot counts instead of embedding a potentially very large Debug dump of the complete simulator state. The optional QExperiment adapter adds experiment overview, arm/workload/environment tables, trial correctness status, provenance, and paired descriptive summaries from QExperiment's analysis API.
 
 These adapters consume pinned Rust component APIs directly. They are not yet a versioned serialized artifact schema, and they do not establish a stable cross-language or cross-version interchange contract.
 
 Future work includes:
 
 - richer circuit analysis, including dependency-aware scheduling and structural comparison (initial circuit metrics and selected-rewrite provenance are now available);
-- versioned artifact schemas and adapters for Benchmarks, QCUDA diagnostics, and QOrchestrator jobs;
+- additional adapters for Benchmarks, QCUDA diagnostics, and QOrchestrator jobs;
 - richer quantikz generation from canonical QCI operations;
 - optional PDF compilation integration with explicit toolchain configuration;
 - report fixtures and golden-output tests;
