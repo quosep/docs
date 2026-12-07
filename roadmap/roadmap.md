@@ -162,7 +162,7 @@ A successful result on one family must not be generalized to arbitrary circuits.
 - [ ] Add richer QCI-to-quantikz generation and golden .tex fixtures.
 - [ ] Add optional PDF compilation integration with an explicit, reproducible TeX toolchain.
 
-**Implementation verified:** QReport currently emits LaTeX, versioned JSON v1, standalone HTML, and normalized CSV. Its opt-in typed adapters cover QCI, QSim, QPlanner, QOpt, QProof, and QShrink, including circuit metrics, selected rewrite provenance, proof audits, and shrink traces. Latest observed QReport main CI passes in [run 47631221703](https://github.com/quosep/qreport/actions/runs/47631221703). TeX-engine compilation, PDF integration, benchmark adapters, QOrchestrator adapters, and a stable cross-language artifact schema remain pending.
+**Implementation verified:** QReport currently emits LaTeX, versioned JSON v1, standalone HTML, and normalized CSV. Its opt-in typed adapters cover QCI, QSim, QPlanner, QOpt, and QShrink, including circuit metrics, selected rewrite provenance, and shrink traces. Its proof-audit view is derived from QOpt candidate results and does not invoke Lean or independently verify proofs. Latest observed QReport main CI passes in [run 47631221703](https://github.com/quosep/qreport/actions/runs/47631221703). TeX-engine compilation, PDF integration, benchmark adapters, QOrchestrator adapters, and a stable cross-language artifact schema remain pending.
 
 **Exit criteria:** The in-process report assembly and typed component adapters are implemented; reproducible TeX-engine/PDF validation and versioned external artifact interchange remain future work.
 
