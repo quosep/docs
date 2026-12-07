@@ -1,9 +1,9 @@
 # QCI — Canonical Quantum Circuit Intermediate Representation
 
 > **Document status:** QCI 0.3.0 numeric and symbolic straight-line parameter semantics are implemented; dynamic-control and metadata extensions remain proposed.  
- > **QCI SemVer:** `0.3.0` (implemented straight-line core with symbolic parameters)  
+> **QCI SemVer:** `0.3.0` (implemented straight-line core with symbolic parameters)  
 > **Related design:** [architecture overview](../architecture/overview.md)   
-> **Implementation status:** The Rust [`quosep/qci`](https://github.com/quosep/qci) crate provides the versioned circuit/operation model, structural validation, Clifford classification, and the optional rkyv archive encoding governed by QCI SemVer. The QCI 0.3.0 Cap'n Proto schema is now maintained at [`schemas/qci.capnp`](https://github.com/quosep/qci/blob/main/schemas/qci.capnp) and compiled in QCI CI; generated Rust/BEAM bindings and cross-language conformance fixtures remain pending. QCI does not execute circuits, negotiate backend capabilities, or provide JSON compatibility. State-vector reference execution, seeded measurement/reset trajectories, backend capability declarations, and stabilizer simulation are owned by [`quosep/qsim`](https://github.com/quosep/qsim). Structured `if`, source spans, circuit metadata, and additional simulation backends are not yet implemented. Typed symbolic gate parameters are implemented in QCI 0.3.0; execution backends must reject the `parameters.symbolic` feature until they support binding and evaluation. The structured `if` operation and source metadata remain deferred from the current Rust data model.
+> **Implementation status:** The Rust [`quosep/qci`](https://github.com/quosep/qci) crate provides the QCI-SemVer-identified circuit/operation model, structural validation, Clifford classification, and the optional rkyv archive encoding governed by QCI SemVer. The QCI 0.3.0 Cap'n Proto schema is now maintained at [`schemas/qci.capnp`](https://github.com/quosep/qci/blob/main/schemas/qci.capnp) and compiled in QCI CI; generated Rust/BEAM bindings and cross-language conformance fixtures remain pending. QCI does not execute circuits, negotiate backend capabilities, or provide JSON compatibility. State-vector reference execution, seeded measurement/reset trajectories, backend capability declarations, and stabilizer simulation are owned by [`quosep/qsim`](https://github.com/quosep/qsim). Structured `if`, source spans, circuit metadata, and additional simulation backends are not yet implemented. Typed symbolic gate parameters are implemented in QCI 0.3.0; execution backends must reject the `parameters.symbolic` feature until they support binding and evaluation. The structured `if` operation and source metadata remain deferred from the current Rust data model.
 
 This document specifies the language-neutral circuit representation shared by the platform's frontends, qshrink, qopt, qproof integration, and qsim backends. It is the semantic contract for all components; no component may redefine gate or operation meaning privately. It defines operation meaning, indexing, ordering, validation, measurement behavior, and interchange requirements. An implementation must not infer semantics from a gate's name alone.
 
@@ -27,14 +27,14 @@ The IR describes an abstract ideal circuit. Noise models, physical pulse schedul
 
 ## 2. Versioning and compatibility
 
-### 2.1 Schema version
+### 2.1 Component SemVer
 
-Every serialized circuit MUST carry a `qci_version` field containing the exact QCI component SemVer used to produce it, for example `0.3.0`.
+Every serialized circuit MUST carry a `qci_version` field containing the exact QCI component SemVer used to produce it, for example `0.3.0`. This is the only QCI semantic version field; there is no separate IR/schema version.
 
-- A **major** version changes when existing data can acquire a different meaning, required fields change incompatibly, or an operation's semantics change.
-- A **minor** version adds backward-compatible optional metadata or a new explicitly gated feature.
-- A reader MUST reject an unsupported major version.
-- A reader MAY accept a newer minor version only if it can prove that all encountered required features are understood. Otherwise it MUST reject the input with an `UnsupportedFeature` diagnostic.
+- While QCI is `0.y.z`, a patch increment MUST preserve the public contract; a minor increment MAY contain breaking changes and MUST be treated as a compatibility boundary unless explicitly documented otherwise.
+- Once QCI reaches `1.0.0`, MAJOR increments indicate incompatible changes, MINOR increments add backward-compatible functionality, and PATCH increments provide backward-compatible fixes.
+- A reader MUST evaluate the full SemVer against the QCI versions it supports; checking only the major number is insufficient for `0.y.z` releases.
+- A reader MUST reject unsupported or incompatible QCI SemVer values unless an explicit migration path is available.
 - A reader MUST NOT silently drop an unknown operation, required field, condition, or semantic annotation.
 
 The QCI SemVer identifies the QCI component contract; provenance SHOULD additionally record the exact QCI source commit when reproducibility requires it.
