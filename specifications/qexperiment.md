@@ -1,6 +1,6 @@
 # QExperiment — Reproducible Quantum Experiments
 
-> **Status:** Design specification. The dedicated repository [quosep/qexperiment](https://github.com/quosep/qexperiment) has been created but is currently empty. This document describes design targets, not implemented APIs.
+> **Status:** The initial Rust model and descriptive-analysis foundation are implemented in [quosep/qexperiment](https://github.com/quosep/qexperiment). This document remains the protocol design; implemented scope and deferred work are tracked in the repository README. Execution, persistence, serialization, adapters, and inferential statistics are not yet implemented.
 
 ## 1. Purpose
 
