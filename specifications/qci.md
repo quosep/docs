@@ -234,7 +234,7 @@ QCI 1.1 supports both numeric and symbolic angle parameters. Numeric values are 
 
 - Angle parameter type identifier: `angle.f64.rad`.
 - Numeric literals and variable bindings MUST be finite; NaN and positive/negative infinity are invalid.
-- Variables declare either `scalar.f64` or `angle.f64.rad` type. A gate parameter expression MUST have type `angle.f64.rad`.
+- Variables declare either `scalar.f64` or `angle.f64.rad` type. A gate parameter expression MUST have type `angle.f64.rad`. Within one circuit, each symbol name MUST have one consistent declared type across all expressions.
 - Addition and subtraction require equal operand types. Multiplication requires at least one scalar operand. Division requires a scalar denominator. Unary negation preserves the operand type.
 - `pi` is an angle-valued constant. Numeric angle literals are interpreted as radians without implicit degree conversion.
 - Parameter count and parameter type are determined by the gate definition.
