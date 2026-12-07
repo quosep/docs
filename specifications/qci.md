@@ -717,7 +717,7 @@ The IR is designed to support incremental implementation.
 
 ### IR-0: Semantic core
 
-**Implementation status:** Implemented in the Rust QCI crate: versioned circuit/operation types, structural validation, Clifford classification, and optional rkyv archive profile v1. Execution is outside QCI and is implemented in QSim. The specification itself remains a draft pending review.
+**Implementation status:** The implemented straight-line QCI 1.0 core is the accepted semantic baseline. The Rust crate provides versioned circuit/operation types, structural validation, Clifford classification, and the optional rkyv archive profile v1. Execution is outside QCI and is implemented in QSim. This specification is normative for the implemented core; sections explicitly marked proposed/deferred describe future extensions, not current Rust API support.
 
 - Define versioned circuit and operation data types.
 - Implement range, arity, uniqueness, and parameter validation.
