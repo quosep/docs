@@ -1,6 +1,6 @@
 # QExperiment — Reproducible Quantum Experiments
 
-> **Status:** The initial Rust model, descriptive-analysis foundation, paired control-minus-treatment summaries, and versioned JSON import/export are implemented in [quosep/qexperiment](https://github.com/quosep/qexperiment). The JSON envelope carries a format identifier and schema version; import validates the envelope and contained experiment. Execution, durable persistence, adapters, and broader inferential statistics remain future work.
+> **Status:** The initial Rust model, descriptive-analysis foundation, paired control-minus-treatment summaries, and versioned JSON import/export, and a QDB-compatible JSON result-payload adapter are implemented in [quosep/qexperiment](https://github.com/quosep/qexperiment). The JSON envelope carries a format identifier and schema version; import validates the envelope and contained experiment. QDB persistence is performed by callers through QDB's result API; QExperiment does not depend on QDB or open database connections. Execution, direct persistence integration, and broader inferential statistics remain future work.
 
 ## 1. Purpose
 
@@ -136,7 +136,7 @@ QExperiment defines the comparison and its interpretation. Component repositorie
 3. Implement a local paired-trial runner with explicit warm-up, repeat, order, and seed policies.
 4. Preserve correctness outcomes, including unsupported and inconclusive states.
 5. Add descriptive analysis over raw observations.
-6. Add QDB persistence and QReport adapters through versioned contracts.
+6. Use the versioned QDB result-payload contract for persistence and add QReport adapters through versioned contracts.
 7. Implement QOpt and QShrink adapters first, then QSim and QPlanner.
 8. Extend confidence intervals/effect sizes with configurable levels, documented assumptions, and tests (the current paired summary exposes an approximate fixed 95% interval and paired Cohen's dz).
 9. Add multi-arm and external-process execution after the local protocol stabilizes.
