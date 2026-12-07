@@ -3,7 +3,7 @@
 > **Status:** Subsystem design baseline v0.2  
 > **Authority:** Subordinate to [Platform Direction](../vision/platform-direction.md) and [Platform Architecture](../architecture/overview.md).  
 > **Scope:** Backend algorithms, execution contracts, capability declarations, memory/resource safety, correctness, benchmarking, diagnostics, and testing.  
-> **Implementation status:** Design baseline with CPU state-vector and seeded trajectory reference runners plus an initial CPU stabilizer backend implemented in `quosep/qsim`; additional backend and execution-contract capabilities are tracked per section; planning is specified separately in QPlanner.
+ > **Implementation status:** The Rust crate provides dense CPU state-vector reference execution, seeded measurement/reset trajectories, a CPU stabilizer backend, shared `ExecutionBackend`/request/result types, cached capability declarations, side-effect-free preflight, a backend registry, and detailed or aggregated multi-shot output. Automatic selection is owned by QPlanner. The implementation is limited to the declared backend capabilities; MPS/tensor-network, decision-diagram, GPU execution, portable memory budgets, and parallel shots remain deferred.
 
 QSim is a portfolio of simulation methods, not the definition of the whole platform. The shared circuit semantics are defined by [QCI](../specifications/qci.md). A backend must never reinterpret QCI operations privately.
 
