@@ -1,6 +1,6 @@
 # QOpt — Proof-Aware Circuit Optimization Specification
 
-> **Status:** Proof-gated candidate generation, explicit fingerprint-selected application, and bounded QCI equality saturation are implemented. The pinned QProof v1 single-qubit and controlled-SWAP arbitrary-context theorems passed Lean build and axiom-audit CI in [QProof CI](https://github.com/quosep/qproof/actions/runs/47779319946). The QOpt candidate generator and E-graph integration against that exact QProof revision passed format, Clippy, and tests in [QOpt CI](https://github.com/quosep/qopt/actions/runs/47779330776). QOpt validates selected fingerprints against a fresh candidate-generation pass, rejects overlapping or metadata-destructive selections, and records rewrite and per-operation source provenance. The CLI exposes both explicit selection and automatic materialization through `quosep optimize apply`.  
+> **Status:** Proof-gated candidate generation, explicit fingerprint-selected application, and bounded QCI equality saturation are implemented. The pinned QProof single-qubit and controlled-SWAP arbitrary-context theorems passed Lean build and axiom-audit CI in [QProof CI](https://github.com/quosep/qproof/actions/runs/47779319946). The QOpt candidate generator and E-graph integration against that exact QProof revision passed format, Clippy, and tests in [QOpt CI](https://github.com/quosep/qopt/actions/runs/47779330776). QOpt validates selected fingerprints against a fresh candidate-generation pass, rejects overlapping or metadata-destructive selections, and records rewrite and per-operation source provenance. The CLI exposes both explicit selection and automatic materialization through `quosep optimize apply`.  
 > **Authority:** QCI 1.0 defines circuit semantics. QProof owns formal identity proofs. QOpt owns optimization candidate generation and cost reasoning.  
 > **Implementation:** https://github.com/quosep/qopt
 
@@ -10,7 +10,7 @@ QOpt analyzes a QCI circuit and proposes semantics-preserving transformations un
 
 Dependency direction:
 - QOpt consumes QCI's public circuit model and validation contract.
-- QOpt consumes the shared `quosep-qproof-catalog` Rust crate, which exports QProof's stable rule IDs, versions, ordered gate patterns, replacement symbols, theorem references, preconditions, and equivalence strength. QOpt MUST NOT maintain a separate copy of the rule table.
+- QOpt consumes the shared `quosep-qproof-catalog` Rust crate, which exports QProof's stable rule IDs, ordered gate patterns, replacement symbols, theorem references, preconditions, and equivalence strength. QOpt MUST NOT maintain a separate copy of the rule table.
 - QOpt does not depend on QSim or QPlanner for its core rewrite engine.
 - A future cost adapter may consume versioned benchmark evidence without changing circuit semantics.
 
@@ -32,8 +32,8 @@ QCI validation supplies target/control bounds and gate parameter validity. When 
 This does not establish the individual semantics of every QCI gate: parameterized rotations, CZ, and other multi-qubit gates are not local rewrite patterns in the current catalog, but they may appear in the surrounding unitary context. Measurement, reset, barriers, classical bits, and feature declarations remain outside the verified QCI context bridge. Controlled single-qubit gates are covered only under the identical-control pair precondition above. Controlled-SWAP cancellation is covered under arbitrary unitary-only QCI circuit contexts. Candidate generation remains a proposal API and does not mutate its input. The separate `apply_selected_candidates` API materializes exactly the requested, freshly revalidated fingerprints into a new QCI circuit. The QCI E-graph adapter also materializes a separately extracted circuit, admitting a rewrite only when both local and whole-circuit proof statuses are Verified. Neither path mutates the caller's input circuit.
 
 Every candidate MUST include:
-- stable rule ID and rule version;
-- theorem reference and proof-catalog revision;
+- stable rule ID;
+- theorem reference, QProof SemVer, and pinned source revision;
 - source operation IDs in original order;
 - exact replacement operation sequence;
 - applicability preconditions;
@@ -52,7 +52,7 @@ Missing rules, incompatible QProof versions, missing theorem references, and non
 
 ## 3. Initial rule set
 
-The initial local candidate set is obtained from the canonical shared QProof v1 catalog:
+The initial local candidate set is obtained from the canonical shared QProof catalog:
 
 | Rule ID | Input pattern | Replacement |
 |---|---|---|
@@ -84,7 +84,7 @@ A candidate describes a local replacement, but QOpt can apply selected candidate
 
 ## 4. Candidate generation and determinism
 
-The first strategy is a deterministic left-to-right scan of adjacent operation pairs. It emits every applicable candidate in source order and does not mutate the input circuit. Candidate generation is pure and repeatable for the same circuit and proof-catalog revision.
+The first strategy is a deterministic left-to-right scan of adjacent operation pairs. It emits every applicable candidate in source order and does not mutate the input circuit. Candidate generation is pure and repeatable for the same circuit and QProof SemVer/source revision.
 
 QOpt also provides a bounded equality-saturation adapter at `quosep_qopt::egraph::qci::optimize_qci_circuit`. It constructs an E-graph from the QCI circuit, repeatedly generates candidates from the pinned QProof catalog, admits only candidates whose local and circuit-context proof statuses are both Verified, and extracts a representative using a caller-selected structural cost model. E-node, e-class, and iteration limits are explicit; exhausting a limit is reported and MUST NOT be described as saturation or global optimality. The current adapter supports gate-count and two-qubit-gate-count costs. It refuses rewrites that would collapse operations carrying QCI operation IDs. The caller's original circuit is never mutated.
 
