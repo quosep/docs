@@ -13,6 +13,7 @@ Use this directory for decisions that change or clarify cross-component contract
 - [ADR 0007: QProof as a Shared Formal Verification Foundation](0007-qproof-shared-verification-foundation.md) — make formal semantics reusable across QCI, QOpt, QShrink, simulation, planning, and orchestration, with explicit evidence scope.
 
 - [ADR 0008: BEAM Cap'n Proto Binding Evaluation](0008-beam-capnp-binding-evaluation.md) — do not adopt the current work-in-progress Erlang binding without an OTP/schema compatibility audit; a Port is an isolation mechanism, not a serializer.
+- [ADR 0010: Dedicated Experiment Protocol and Research Evidence Boundaries](0010-qexperiment-and-research-evidence.md) — establish QExperiment as the shared experiment protocol and distinguish formal, solver, test, and empirical evidence.
 
 ## When to write an ADR
 
