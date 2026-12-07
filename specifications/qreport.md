@@ -71,7 +71,7 @@ JSON is currently an output format, not a deserialization contract. In particula
 
 ## 7. Integration boundaries and future work
 
-The default QReport build remains independent of QCI and QSim. The opt-in `platform-adapters` feature adds typed in-process adapters for QCI, QSim, QPlanner, QOpt, and QShrink. It exposes `execution_report`, `optimization_report`, `proof_report`, and `shrink_report`; the adapters preserve backend identity, planner selection reason, execution mode, QProof rule/theorem metadata, QShrink completion status, oracle trace, and caller-provided oracle description where available.
+The default QReport build remains independent of QCI and QSim. The opt-in `platform-adapters` feature adds typed in-process adapters for QCI, QSim, QPlanner, QOpt, and QShrink. It exposes `execution_report`, `optimization_report`, `proof_report`, and `shrink_report`; the proof-audit view is derived from QOpt candidate results and preserves catalog revision, theorem references, local/context proof states, and rejected candidates. It does not invoke Lean or independently verify proofs. The other adapters preserve backend identity, planner selection reason, execution mode, QShrink completion status, oracle trace, and caller-provided oracle description where available.
 
 The execution adapter summarizes state-vector dimension and norm, trajectory measurement/register data, stabilizer diagnostics, and per-outcome shot counts instead of embedding a potentially very large Debug dump of the complete simulator state.
 
