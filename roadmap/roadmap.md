@@ -15,14 +15,14 @@
 
 ## Phase 1 — qshrink MVP (first flagship)
 
-- [x] Define the synchronous sequential shrinker API contract over the implemented QCI 1.0 core.
+- [x] Define the synchronous sequential shrinker API contract over the implemented QCI SemVer 0.3.0 core.
 - [x] Define the pluggable FAIL/PASS/INCONCLUSIVE oracle contract and baseline/inconclusive handling.
 - [x] Implement operation/range deletion with validity-preserving candidate generation.
 - [x] Record accepted/rejected reductions and oracle outcomes.
 - [x] Support cancellation, call/time budgets, and best-known-result return.
 - [x] Report completion state and the exact minimization guarantee.
 - [x] Add tests where the failure is preserved, removed, or oracle execution is inconclusive.
-- [x] Add opt-in output-directed backward causal-cone analysis for the supported QCI 1.0 straight-line core, including gate/control, measurement, reset, and barrier dependencies.
+- [x] Add opt-in output-directed backward causal-cone analysis for the supported QCI SemVer 0.3.0 straight-line core, including gate/control, measurement, reset, and barrier dependencies.
 - [x] Gate causal-cone candidate acceptance on the caller-owned FailureOracle; reject PASS candidates and stop conservatively on unresolved INCONCLUSIVE outcomes.
 - [x] Add causal-cone composition helpers for shared operations, intersection, and union.
 
@@ -30,11 +30,11 @@
 
 **Exit criteria:** on deterministic fixtures, the shrinker returns a valid failing circuit and, when it reports completion, a 1-minimal result relative to its enabled reduction operators. It never labels an interrupted run as fully minimized.
 
-**Causal-cone implementation status:** The opt-in analysis and candidate pre-reduction are implemented in QShrink. The analyzer is limited to the modeled QCI 1.0 straight-line core and falls back to the full circuit with an incomplete-analysis marker when feature declarations are present. Its completeness flag is not a formal equivalence proof; the candidate is accepted only after the caller's FailureOracle returns FAIL. The cone pre-pass is not part of the atomic neighborhood used for the final 1-minimality claim.
+**Causal-cone implementation status:** The opt-in analysis and candidate pre-reduction are implemented in QShrink. The analyzer is limited to the modeled QCI SemVer 0.3.0 straight-line core and falls back to the full circuit with an incomplete-analysis marker when feature declarations are present. Its completeness flag is not a formal equivalence proof; the candidate is accepted only after the caller's FailureOracle returns FAIL. The cone pre-pass is not part of the atomic neighborhood used for the final 1-minimality claim.
 
 ## Phase 2 — Testing integration
 
-- [x] Add property-based generation of valid QCI 1.0 circuits in QShrink tests (shared cross-component generators remain future work).
+- [x] Add property-based generation of valid QCI SemVer 0.3.0 circuits in QShrink tests (shared cross-component generators remain future work).
 - [x] Add dev-only differential adapters for QSim's seeded trajectory reference and CPU stabilizer backend; verify mismatch detection and QShrink reduction with a test-only injected fault.
 - [x] Add a versioned TOML regression fixture format for minimized counterexamples.
 - [x] Persist the oracle identity/configuration, deterministic seed, shot count, threshold, and QCI/QSim/QShrink versions plus immutable source revisions.
@@ -184,13 +184,13 @@ A successful result on one family must not be generalized to arbitrary circuits.
 - [x] Connect QShrink to a caller-owned QSim trajectory oracle; preserve a deterministic measurement predicate and emit minimization status plus reduction trace.
 - [x] Add explicit external QCUDA registration through the caller-owned QSim registry.
 - [ ] Run the QCUDA differential/integration tests on real NVIDIA hardware and measure end-to-end performance.
-- [x] Define and integrate the bounded QCI 1.0-compatible OpenQASM 3 interchange adapter into the `quosep` CLI (`validate --input`, `run --input`, and `export --format openqasm3`).
+- [x] Define and integrate the bounded QCI SemVer 0.3.0-compatible OpenQASM 3 interchange adapter into the `quosep` CLI (`validate --input`, `run --input`, and `export --format openqasm3`).
 - [ ] Expand the accepted OpenQASM language subset as QCI semantics and conformance coverage grow.
 - [ ] Add reusable cross-repository examples and end-to-end workflows.
 - [ ] Stabilize the Rust integration before starting the Python SDK.
 - [x] Establish QOrchestrator as the optional orchestration layer after local quosep workflows established a concrete job lifecycle need.
 
-**Initial vertical slice verified:** The `quosep/cli` Rust CI passes formatting, Clippy with warnings denied (including all-feature compilation), unit tests, and command-level end-to-end tests in [run 47779382555](https://github.com/quosep/cli/actions/runs/47779382555), commit `e379a11cdbe9e7cc278720dbdcc447049c2c3f28`. The implementation includes Bell-circuit validation/execution/reporting, QOpt/QProof-backed proposal generation, QShrink reduction with a QSim trajectory oracle, and opt-in explicit QCUDA registration. The OpenQASM 3 adapter is now wired into `quosep validate --input`, `quosep run --input`, and `quosep export`; the adapter and CLI both pass formatting, Clippy, and tests in [CLI run 47597278704](https://github.com/quosep/cli/actions/runs/47597278704) and [adapter run 47597021920](https://github.com/quosep/openqasm3-layer/actions/runs/47597021920). It accepts only the documented QCI 1.0-compatible OpenQASM 3 subset, not arbitrary OpenQASM programs; it does not compile TeX to PDF, verify QCUDA on real hardware, or orchestrate distributed jobs.
+**Initial vertical slice verified:** The `quosep/cli` Rust CI passes formatting, Clippy with warnings denied (including all-feature compilation), unit tests, and command-level end-to-end tests in [run 47779382555](https://github.com/quosep/cli/actions/runs/47779382555), commit `e379a11cdbe9e7cc278720dbdcc447049c2c3f28`. The implementation includes Bell-circuit validation/execution/reporting, QOpt/QProof-backed proposal generation, QShrink reduction with a QSim trajectory oracle, and opt-in explicit QCUDA registration. The OpenQASM 3 adapter is now wired into `quosep validate --input`, `quosep run --input`, and `quosep export`; the adapter and CLI both pass formatting, Clippy, and tests in [CLI run 47597278704](https://github.com/quosep/cli/actions/runs/47597278704) and [adapter run 47597021920](https://github.com/quosep/openqasm3-layer/actions/runs/47597021920). It accepts only the documented QCI SemVer 0.3.0-compatible OpenQASM 3 subset, not arbitrary OpenQASM programs; it does not compile TeX to PDF, verify QCUDA on real hardware, or orchestrate distributed jobs.
 
 **Exit criteria:** Partial. CPU execution/reporting, proof-gated QOpt proposal and selected-application workflows, bounded equality saturation, a deterministic QShrink/QSim oracle workflow, explicit QCUDA registration, typed QReport adapters, and the bounded OpenQASM 3 import/export path are implemented and CI-verified. The full platform integration remains incomplete until versioned artifact schemas, real-device QCUDA validation, broader user circuit interchange, and reusable cross-component workflows are implemented.
 
@@ -204,7 +204,7 @@ A successful result on one family must not be generalized to arbitrary circuits.
 - [x] Implement local cancellation and recover queued/interrupted jobs after scheduler restart.
 - [x] Add eight tests covering concurrency limits, queue backpressure, worker crashes, retries, cancellation, persistence, scheduler recovery, and full one-for-all supervisor restart after scheduler failure.
 - [x] Document the explicit single-node and local-storage limitations.
-- [x] Define the initial versioned Cap'n Proto job request/reply envelope and pin its QCI 1.0 schema dependency; schema compilation is verified in QOrchestrator CI.
+- [x] Define the initial versioned Cap'n Proto job request/reply envelope and pin its QCI SemVer 0.3.0 schema dependency; schema compilation is verified in QOrchestrator CI.
 - [x] Generate Rust Cap'n Proto bindings from the pinned QCI + QOrchestrator schemas and compile them in CI; verify the vendored QCI schema matches its pinned upstream revision.
 - [x] Add Rust Cap'n Proto round-trip tests for `queryResult` requests and all result payload variants: state vector, trajectory, stabilizer, ordered detailed shots, aggregated counts, and external artifact descriptors.
 - [x] Evaluate the available Erlang Cap'n Proto binding and record the decision not to adopt it as a production dependency without an OTP/schema compatibility audit (ADR 0008).
