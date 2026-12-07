@@ -69,6 +69,13 @@ JSON is currently an output format, not a deserialization contract. In particula
 
 `ReportProvenance` is optional caller-supplied metadata for Quosep/QReport versions, source revision, component revisions, platform, architecture, compiler, input fingerprint, random seed, and execution configuration. Typed adapters populate pinned component revisions and seeds available at their call sites. They do not guess host platform/compiler information or synthesize an input fingerprint when those values were not provided.
 
+QDB persistence uses the same structured report model through the stable
+`quosep.qreport` schema identifier, schema version 1, and `json` format.
+QReport exposes `render_qdb_document` to produce the JSON document accepted by
+QDB's `store_report` API. QDB owns the record identifier and timestamp;
+QReport owns the document schema. This is a serialization contract, not a
+direct QReport-to-QDB runtime dependency.
+
 ## 7. Integration boundaries and future work
 
 The default QReport build remains independent of QCI and QSim. The opt-in `platform-adapters` feature adds typed in-process adapters for QCI, QSim, QPlanner, QOpt, and QShrink. It exposes `execution_report`, `optimization_report`, `proof_report`, and `shrink_report`; the proof-audit view is derived from QOpt candidate results and preserves catalog revision, theorem references, local/context proof states, and rejected candidates. It does not invoke Lean or independently verify proofs. The other adapters preserve backend identity, planner selection reason, execution mode, QShrink completion status, oracle trace, and caller-provided oracle description where available.
