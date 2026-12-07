@@ -1,7 +1,7 @@
 # Quosep versioning audit
 
 > **Status:** Migration inventory, updated 2026-12-08.
-> **Policy:** [RFC 0001 — Project-level SemVer](https://github.com/quosep/rfcs/blob/main/rfcs/0001-project-level-semver.md).
+> **Policy:** [docs/AGENTS.md](../AGENTS.md) — component-level SemVer.
 > **Scope:** Current default-branch source and documentation in the Quosep organization. This is a classification baseline, not a claim that every generated file, historical fixture, or every occurrence in every repository has been exhaustively enumerated.
 
 ## Decision summary
@@ -15,30 +15,24 @@ Do not maintain independent versions for project-owned compatibility boundaries 
 | Owner / repository | Observed identifier or field | Classification | Decision |
 | --- | --- | --- | --- |
 | QProof (quosep/qproof) | Lean descriptor version fields | Project-owned proof catalog definitions | **Migrated.** Removed per-rule version fields; QProof SemVer plus source SHA identifies the catalog snapshot. |
-| QOpt (quosep/qopt) | RewriteCandidate.fingerprint_version; candidate fingerprint format revisions | QOpt-owned candidate identity encoding | **Migrate.** Bind fingerprint identity to QOpt SemVer and source SHA; remove the independent fingerprint version. |
-| QShrink (quosep/qshrink) | FINGERPRINT_VERSION, SHRINK_ALGORITHM_VERSION, result algorithm_version/fingerprint_version | QShrink-owned fingerprint and algorithm behavior | **Migrate.** Govern these contracts with QShrink SemVer and source SHA; remove independent version fields. |
+| QOpt (quosep/qopt) | RewriteCandidate.fingerprint_version; candidate fingerprint format revisions | QOpt-owned candidate identity encoding | **Pending.** Bind fingerprint identity to QOpt SemVer and source SHA; remove the independent fingerprint version. |
+| QShrink (quosep/qshrink) | FINGERPRINT_VERSION, SHRINK_ALGORITHM_VERSION, result algorithm_version/fingerprint_version | QShrink-owned fingerprint and algorithm behavior | **Pending.** Govern these contracts with QShrink SemVer and source SHA; remove independent version fields. |
 | QShrink (quosep/qshrink) | OracleMetadata.version | Caller-owned external oracle identity/version | **Retain.** The oracle is supplied by the caller and is not owned/versioned by QShrink. |
 | QCI (quosep/qci) | IR_VERSION and serialized Circuit.ir_version | QCI-owned semantic IR contract | **Migrate.** Use QCI SemVer in serialized provenance and remove the independent IR version after updating all producers, consumers, fixtures, and adapters together. |
-| QCI (quosep/qci) | ARCHIVE_PROFILE_VERSION and archive magic/profile | Binary archive compatibility boundary | **Retain.** rkyv layout, alignment, endianness, and decoding compatibility are separate from QCI crate SemVer. |
-| QOrchestrator (quosep/qorchestrator) | Cap'n Proto protocolVersion; job-control protocol v1 | Cross-process wire protocol | **Retain.** Request/reply compatibility is negotiated independently of the Elixir application's SemVer. |
-| QExperiment (quosep/qexperiment) | PROTOCOL_VERSION / Experiment.protocol_version | Experiment semantics protocol | **Retain.** This is the portable experiment model's contract. |
-| QExperiment (quosep/qexperiment) | DOCUMENT_SCHEMA_VERSION / JSON schema_version | Serialized document schema | **Retain.** The JSON envelope can evolve independently of the experiment protocol and crate API. |
-| QDB (quosep/qdb) | ReportRecord.schema_version; ExperimentExport.version; SQLite/PostgreSQL migration version (DatabaseHealth.schema_version) | Persisted document schema and database schema migrations | **Retain.** These versions govern stored data and migration compatibility, not QDB's public Rust API. Confirm naming/documentation distinguishes the separate scopes. |
-| QReport (quosep/qreport) | Report schema ID/version passed through QDB-facing output | Persisted report document schema | **Retain.** Report document compatibility is distinct from QReport crate SemVer. |
+| QCI (quosep/qci) | ARCHIVE_PROFILE_VERSION and archive magic/profile | QCI-owned binary archive contract | **Pending.** Govern compatibility with QCI SemVer and migration logic; retain only non-version magic needed for format detection. |
+| QOrchestrator (quosep/qorchestrator) | Cap'n Proto protocolVersion; job-control protocol v1 | QOrchestrator-owned wire contract | **Pending.** Govern compatibility with QOrchestrator SemVer and remove duplicate protocol version fields. |
+| QExperiment (quosep/qexperiment) | PROTOCOL_VERSION / Experiment.protocol_version | QExperiment-owned protocol contract | **Pending.** Govern compatibility with QExperiment SemVer and remove duplicate protocol version fields. |
+| QExperiment (quosep/qexperiment) | DOCUMENT_SCHEMA_VERSION / JSON schema_version | QExperiment-owned serialized document contract | **Pending.** Govern compatibility with QExperiment SemVer; retain migration identifiers, not a second schema version. |
+| QDB (quosep/qdb) | ReportRecord.schema_version; ExperimentExport.version; migration version (DatabaseHealth.schema_version) | QDB-owned persisted data contract and migration history | **Pending.** Use QDB SemVer for public persisted formats; keep ordered migration IDs as identifiers, not a separate schema version. |
+| QReport (quosep/qreport) | Report schema ID/version passed through QDB-facing output | QReport-owned report document contract | **Pending.** Govern compatibility with QReport SemVer; retain stable type IDs only as identifiers. |
 | Shor (quosep/shor) | OracleMetadata.version for the Shor order-finding oracle | Caller-owned oracle implementation/configuration version | **Retain.** It identifies the experiment oracle, not a Shor API definition version. |
-| pyquosep (quosep/pyquosep) | Python package __version__ from installed distribution metadata; exported QShrink algorithm/fingerprint metadata | Package SemVer plus forwarded independent contracts | **Keep.** Python package version belongs to pyquosep; forwarded algorithm/fingerprint fields retain their QShrink contract meaning. |
+| pyquosep (quosep/pyquosep) | Python package __version__ from installed distribution metadata; forwarded QShrink metadata | Package SemVer plus forwarded component provenance | **Keep package SemVer; pending** removal of forwarded QShrink-owned duplicate version fields. |
 | Rust component crates (qci, qsim, qplanner, qcuda, parallel, qopt, qshrink, qreport, qdb, qexperiment, cli, openqasm3-layer, shor) | Cargo [package].version | Owning package SemVer | **Keep.** This is the authoritative version for each Rust package's public API. |
 | QOrchestrator (quosep/qorchestrator) | mix.exs project version | Owning application SemVer | **Keep.** This is QOrchestrator's package/application version, not its wire protocol version. |
 
 ## Documentation drift found
 
-The current implementation has already moved to project-level QProof version metadata, but the normative docs still describe the older per-rule scheme:
-
-- [specifications/qproof.md](../specifications/qproof.md): section 4 still says each rule carries an integer version and changing preconditions/equivalence strength requires a new rule version.
-- [specifications/qopt.md](../specifications/qopt.md): candidate requirements and fingerprint descriptions still refer to rule versions and an older catalog-revision field.
-- [specifications/qexperiment.md](../specifications/qexperiment.md): experiment evidence examples still refer to rule versions and catalog revisions.
-
-These documents must be reconciled with RFC 0001 and the migrated QProof/QOpt/QShrink implementation. Remove project-owned duplicate version fields as part of the migration; retain migration IDs and external caller-owned version metadata.
+QProof's Lean descriptor version fields have been removed, QProof's package version is now 0.3.0, and QOpt/QShrink have been updated to consume the SemVer-governed catalog at a pinned source revision. The QProof, QOpt, and QExperiment specifications now identify QProof SemVer and source provenance rather than per-rule versions. QOpt candidate fingerprints and QShrink algorithm/fingerprint fields remain to be migrated in source code.
 
 ## Repository coverage
 
@@ -48,10 +42,10 @@ Implementation-bearing repositories were checked for version-bearing source/docu
 
 ## Migration order
 
-1. Remove QProof per-rule version fields from Lean descriptors and the Rust catalog; keep stable RuleIds, theorem references, exact preconditions, and equivalence strength. Bump QProof SemVer and update pinned consumers.
-2. Update QOpt/QShrink and Python bindings/tests to consume only QProof SemVer + source revision for proof-catalog provenance. Replace QOpt/QShrink fingerprint and algorithm versions with component SemVer and source provenance.
-3. Update QProof, QOpt, and QExperiment specifications and examples so normative requirements match the new model.
-4. Migrate QCI, QOrchestrator, QExperiment, QDB, and QReport schema/protocol fields to their owning component SemVer; preserve migration IDs and exact source provenance.
+1. **Completed:** Remove QProof per-rule version fields, bump QProof to 0.3.0, and update QOpt/QShrink pins to the new catalog source.
+2. **In progress:** Replace QOpt fingerprint and QShrink algorithm/fingerprint versions with component SemVer and source provenance; update Python bindings and fixtures.
+3. Migrate QCI IR/archive identifiers, QOrchestrator wire protocol, QExperiment protocol/document fields, QDB persisted-format fields, and QReport document fields to their owning component SemVer. Preserve ordered migration IDs and external caller-owned versions.
+4. Update all consumers, fixtures, and docs in lockstep; retain exact Git commit provenance for reproducibility.
 5. Add repository-level checks that prevent new project-owned duplicate version fields.
 
 ## Evidence pointers
