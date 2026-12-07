@@ -2,7 +2,7 @@
 
 ## Scope
 
-These instructions apply to every Markdown document in this repository, including files in subdirectories and archived documents. They also apply to this file.
+The mathematical-notation and Markdown authoring rules apply to every Markdown document in this repository, including files in subdirectories and archived documents. They also apply to this file. The versioning policy is the normative project-wide policy for every Quosep component repository; component maintainers MUST follow it even when implementing changes outside this documentation repository.
 
 ## Versioning policy
 
