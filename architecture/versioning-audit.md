@@ -15,6 +15,8 @@ Do not maintain independent versions for project-owned compatibility boundaries 
 | Owner / repository | Observed identifier or field | Classification | Decision |
 | --- | --- | --- | --- |
 | QProof (quosep/qproof) | Lean descriptor version fields | Project-owned proof catalog definitions | **Migrated.** Removed per-rule version fields; QProof SemVer plus source SHA identifies the catalog snapshot. |
+| QSim (quosep/qsim) | No independent runtime or backend version counter; component SemVer is exported as `QSIM_VERSION` for provenance | QSim-owned execution contract | **Aligned in 0.3.0.** Consumers record QSim SemVer and source SHA separately. |
+| QPlanner (quosep/qplanner) | No independent planner-policy version counter; component SemVer is exported as `QPLANNER_VERSION` for provenance | QPlanner-owned planning contract | **Aligned in 0.2.1.** Consumers record QPlanner SemVer and source SHA separately. |
 | QOpt (quosep/qopt) | RewriteCandidate.fingerprint_version; candidate fingerprint format revisions | QOpt-owned candidate identity encoding | **Migrated in 0.4.0.** Removed the independent field; fingerprint identity now includes QOpt SemVer and QProof SemVer. |
 | QShrink (quosep/qshrink) | FINGERPRINT_VERSION, SHRINK_ALGORITHM_VERSION, result algorithm_version/fingerprint_version | QShrink-owned fingerprint and algorithm behavior | **Migrated in 0.4.0.** Removed independent fields; result and fingerprint identity use QShrink SemVer. |
 | QShrink (quosep/qshrink) | OracleMetadata.version | Caller-owned external oracle identity/version | **Retain.** The oracle is supplied by the caller and is not owned/versioned by QShrink. |
@@ -32,7 +34,7 @@ Do not maintain independent versions for project-owned compatibility boundaries 
 
 ## Documentation drift found
 
-QProof's Lean descriptor version fields have been removed (QProof 0.3.0). QOpt 0.4.1 no longer exposes fingerprint-format counters and binds candidate fingerprints to QOpt SemVer plus QProof SemVer. QShrink 0.4.2 no longer exposes separate algorithm/fingerprint counters and binds circuit fingerprints to QShrink SemVer. PyQuosep 0.4.0 exposes owning component SemVer and its own package SemVer. QCI 0.3.0 now owns circuit/archive compatibility; downstream consumers have been repinned and their `ir_version` field accesses migrated. QOrchestrator 0.3.0, QExperiment 0.2.0, QDB 0.2.0, and QReport 0.3.0 now use their own component SemVer for wire/document contracts. Their CI validation is being completed.
+QProof's Lean descriptor version fields have been removed (QProof 0.3.0). QOpt 0.4.1 no longer exposes fingerprint-format counters and binds candidate fingerprints to QOpt SemVer plus QProof SemVer. QShrink 0.4.2 no longer exposes separate algorithm/fingerprint counters and binds circuit fingerprints to QShrink SemVer. PyQuosep 0.4.2 exposes owning component SemVer and its own package SemVer. QCI 0.3.0 now owns circuit/archive compatibility; downstream consumers have been repinned and their `ir_version` field accesses migrated. QOrchestrator 0.3.0, QExperiment 0.2.0, QDB 0.2.0, and QReport 0.3.0 now use their own component SemVer for wire/document contracts. Their CI validation is being completed.
 
 ## Repository coverage
 
@@ -43,7 +45,7 @@ Implementation-bearing repositories were checked for version-bearing source/docu
 ## Migration order
 
 1. **Completed:** Remove QProof per-rule version fields, bump QProof to 0.3.0, and update QOpt/QShrink pins to the new catalog source.
-2. **Completed:** QOpt/QShrink fingerprint and algorithm counters were removed in QOpt 0.4.1 and QShrink 0.4.2; pyquosep 0.4.0 exposes owning component SemVer and package provenance. QShrink's regression fixture no longer has an independent format_version.
+2. **Completed:** QOpt/QShrink fingerprint and algorithm counters were removed in QOpt 0.4.1 and QShrink 0.4.2; pyquosep 0.4.2 exposes owning component SemVer and package provenance. QShrink's regression fixture no longer has an independent format_version.
 3. **Completed:** QCI, QOrchestrator, QExperiment, QDB, and QReport now use their owning component SemVer for project-owned public contracts. Preserve ordered migration IDs and external caller-owned versions.
 4. Update all consumers, fixtures, and docs in lockstep; retain exact Git commit provenance for reproducibility.
 5. Add repository-level checks that prevent new project-owned duplicate version fields.
