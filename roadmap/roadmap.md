@@ -256,12 +256,14 @@ A successful result on one family must not be generalized to arbitrary circuits.
 
 - [x] Establish the platform policy that public APIs and project-owned definitions are versioned by their owning project's SemVer, rather than by independent per-definition suffixes or fields (RFC 0001).
 - [x] Migrate the initial QProof-centered dependency chain (QProof, QOpt, QShrink, pyquosep, QReport, CLI, and Shor) to project-level QProof version metadata and immutable source-revision provenance.
-- [ ] Inventory version-bearing identifiers and metadata across all Quosep repositories, including `_V1` names, per-definition version fields, catalog revisions, and duplicated project-version constants.
-- [ ] Classify each occurrence as either project-owned API/definition versioning or an independently versioned compatibility boundary. Record the owning project and rationale for every retained independent version.
+- [x] Inventory version-bearing identifiers and metadata across the Quosep organization repositories; record the first-pass findings in [versioning audit](../architecture/versioning-audit.md).
+- [x] Classify observed occurrences as project-owned API/definition versioning or independently versioned compatibility boundaries, with rationale and source pointers in the audit. The audit explicitly records its first-pass scope and remaining migration work.
 - [ ] Migrate remaining project-owned public API and definition versions to the owning project's SemVer; keep stable definition IDs free of embedded version suffixes where the suffix only duplicates project versioning.
 - [ ] Retain independent versions where they represent separately evolvable contracts, including serialization/archive profiles, persisted artifact schemas, wire protocols, fingerprints, and algorithm/model revisions; document compatibility and migration rules for each.
 - [ ] Ensure persisted results and cross-repository artifacts record the relevant project SemVer and immutable source revision, alongside any independent schema/protocol version required to decode them.
 - [ ] Update specifications, generated documentation, fixtures, bindings, and compatibility tests; verify consumers reject genuinely incompatible schema/protocol versions without confusing them with project SemVer.
+
+**Audit status:** The first-pass inventory and classification are recorded in [architecture/versioning-audit.md](../architecture/versioning-audit.md). It identifies QProof per-rule version fields as the remaining project-owned versioning candidate and records independent schema, protocol, archive, fingerprint, algorithm, migration, and caller-owned oracle versions that must not be blindly removed. It also identifies stale normative QProof/QOpt/QExperiment documentation that must be reconciled.
 
 **Scope note:** This phase is an audit and targeted migration, not a blanket removal of every `_V1` suffix. A suffix that identifies an independently versioned schema, serialization format, protocol, fingerprint contract, or algorithm revision must remain unless its owning contract is deliberately redesigned.
 
