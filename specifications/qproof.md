@@ -1,6 +1,6 @@
 # QProof — Formal Quantum Gate Semantics and Rewrite Proofs
 
-> **Document status:** Arbitrary-width context proofs for uncontrolled/controlled single-qubit rules, controlled-SWAP cancellation, and Rx/Ry/Rz inverse pairs are Lean-verified. The rotation semantics, generic context theorems, Lean build, axiom audit, and Rust catalog tests passed in [QProof CI](https://github.com/quosep/qproof/actions/runs/47617686212). The accepted axiom set is `propext`, `Classical.choice`, and `Quot.sound`.  
+> **Document status:** The current `main` revision (`ed164b1584e8a1c8b35dc011a91642e8693cc80a`) contains Lean-verified arbitrary-width context theorems for the fixed/phase rewrite catalog, controlled-SWAP cancellation, Rx/Ry/Rz inverse pairs, and exact Rz angle composition. Lean build, axiom audit, and Rust catalog checks pass in [QProof CI](https://github.com/quosep/qproof/actions/runs/47773672520). The accepted axiom set is `propext`, `Classical.choice`, and `Quot.sound`.  
 > **Semantic baseline:** QCI 1.0 gate matrix convention  
 > **Toolchain:** Lean 4.36.0  
 > **Math library:** Mathlib4 commit fc4f59e577feb1a4956671bc04ac18aaaf8cd842  
@@ -29,20 +29,20 @@ The gate matrices MUST match the QCI 1.0 convention. The fixed gate matrices inc
 
 | Gate | Matrix |
 |---|---|
-| I | \(\begin{bmatrix}1&0\\0&1\end{bmatrix}\) |
-| X | \(\begin{bmatrix}0&1\\1&0\end{bmatrix}\) |
-| Y | \(\begin{bmatrix}0&-i\\i&0\end{bmatrix}\) |
-| Z | \(\begin{bmatrix}1&0\\0&-1\end{bmatrix}\) |
-| H | \(\frac{1}{\sqrt2}\begin{bmatrix}1&1\\1&-1\end{bmatrix}\) |
-| S | \(\begin{bmatrix}1&0\\0&i\end{bmatrix}\) |
-| Sdg | \(\begin{bmatrix}1&0\\0&-i\end{bmatrix}\) |
+| I | $\begin{bmatrix}1&0\\0&1\end{bmatrix}$ |
+| X | $\begin{bmatrix}0&1\\1&0\end{bmatrix}$ |
+| Y | $\begin{bmatrix}0&-i\\i&0\end{bmatrix}$ |
+| Z | $\begin{bmatrix}1&0\\0&-1\end{bmatrix}$ |
+| H | $\frac{1}{\sqrt2}\begin{bmatrix}1&1\\1&-1\end{bmatrix}$ |
+| S | $\begin{bmatrix}1&0\\0&i\end{bmatrix}$ |
+| Sdg | $\begin{bmatrix}1&0\\0&-i\end{bmatrix}$ |
 
 The fixed-gate proof set includes:
 
-- \(X^2=I\), \(Y^2=I\), and \(Z^2=I\);
-- \(S S^\dagger=I\) and \(S^\dagger S=I\);
-- \(S^2=Z\);
-- \(H^2=I\).
+- $X^2=I$, $Y^2=I$, and $Z^2=I$;
+- $S S^\dagger=I$ and $S^\dagger S=I$;
+- $S^2=Z$;
+- $H^2=I$.
 
 These are exact operator identities, not identities inferred from sampled simulation results.
 
@@ -50,8 +50,8 @@ These are exact operator identities, not identities inferred from sampled simula
 
 QProof MUST distinguish the following relations:
 
-1. **Exact operator equality:** \(U=V\) as complex matrices.
-2. **Equality up to global phase:** there exists \(\phi\in\mathbb C\) with \(|\phi|=1\) such that \(U=\phi V\).
+1. **Exact operator equality:** $U=V$ as complex matrices.
+2. **Equality up to global phase:** there exists $\phi\in\mathbb C$ with $|\phi|=1$ such that $U=\phi V$.
 
 Exact equality implies equality up to global phase, but the converse is false. The formalization includes an explicit counterexample using I and −I.
 
@@ -122,7 +122,7 @@ For each axis, QProof proves both exact inverse orders: `Raxis(-θ) Raxis(θ) = 
 
 The Lean theorem is stated over a real angle. The QCI Rust consumer bridge requires both parameters to be finite `AngleF64Rad` values, the same axis, target, and identical ordered controls, with the second binary64 value exactly equal to the IEEE-754 negation of the first. It does not use approximate comparisons or tolerances. A finite binary64 value is interpreted as its exact binary-rational real value for this precondition; the Lean theorem does not model floating-point trigonometric evaluation itself. QSim remains an independent numerical validation layer.
 
-The rules cancel only exact opposite-angle pairs. They do not yet combine arbitrary angles, perform symbolic parameter arithmetic, or commute rotations across other gates. The declarations, arbitrary-context proofs, Lean build, and axiom audit passed in [QProof CI](https://github.com/quosep/qproof/actions/runs/47617686212).
+QProof also proves exact Rz composition: for real angles $\alpha$ and $\beta$, $R_z(\beta)R_z(\alpha)=R_z(\alpha+\beta)$. The catalog exports `rotation.rz.compose` v1 in addition to the three inverse rules. This is a theorem about the ideal real-angle matrices; it does not model floating-point evaluation or establish a Rust/CUDA implementation refinement. Rx/Ry angle composition, general symbolic angle algebra, and rotation commutation remain unformalized. The declarations, arbitrary-context proofs, Lean build, and axiom audit passed in [QProof CI](https://github.com/quosep/qproof/actions/runs/47773672520).
 
 
 ## 4. Versioned rewrite rules
@@ -145,27 +145,31 @@ Initial rule identifiers are:
 
 | Rule ID | Version | Contract |
 |---|---:|---|
-| pauli.x.involution | 1 | \(XX=I\) |
-| pauli.y.involution | 1 | \(YY=I\) |
-| pauli.z.involution | 1 | \(ZZ=I\) |
-| phase.s.adjoint-inverse | 1 | \(SS^\dagger=I\) and \(S^\dagger S=I\) |
-| phase.t.adjoint-inverse | 1 | \(TT^\dagger=I\) and \(T^\dagger T=I\) |
-| phase.s.square-z | 1 | \(SS=Z\) |
-| hadamard.involution | 1 | \(HH=I\) |
-| controlled-swap.involution | 1 | Exact operator equality: two identical controlled-SWAP operations cancel under target/control disjointness; the sequence-context theorem currently covers surrounding controlled-SWAP operations only. |
+| pauli.x.involution | 1 | $XX=I$ |
+| pauli.y.involution | 1 | $YY=I$ |
+| pauli.z.involution | 1 | $ZZ=I$ |
+| phase.s.adjoint-inverse | 1 | $SS^\dagger=I$ and $S^\dagger S=I$ |
+| phase.t.adjoint-inverse | 1 | $TT^\dagger=I$ and $T^\dagger T=I$ |
+| phase.s.square-z | 1 | $SS=Z$ |
+| hadamard.involution | 1 | $HH=I$ |
+| controlled-swap.involution | 1 | Exact operator equality: two identical controlled-SWAP operations cancel when targets are distinct and controls are disjoint from both targets; the context theorem permits arbitrary prefix and suffix state transformations. |
+| rotation.rx.inverse | 1 | $R_x(-\theta)R_x(\theta)=I$ and the reverse order. |
+| rotation.ry.inverse | 1 | $R_y(-\theta)R_y(\theta)=I$ and the reverse order. |
+| rotation.rz.inverse | 1 | $R_z(-\theta)R_z(\theta)=I$ and the reverse order. |
+| rotation.rz.compose | 1 | $R_z(\beta)R_z(\alpha)=R_z(\alpha+\beta)$ for real angles. |
 
 ## 5. Explicit non-goals for this baseline
 
 The first implementation does not claim proofs for:
 
-- arbitrary-angle rotations;
+- Rx/Ry arbitrary-angle composition, general symbolic rotation algebra, and rotation commutation (Rz composition is now proved);
 - a general tensor-product matrix API, controlled two-qubit gates other than the specifically modeled controlled-SWAP cancellation rule, or arbitrary multi-qubit operator composition;
 - measurement, reset, noise, or dynamic classical control;
 - equivalence of arbitrary QCI circuits;
 - optimizer completeness or optimality;
 - correctness of QSim, QCUDA, or hardware implementations.
 
-These require additional semantic definitions and proof obligations. The verified arbitrary-width context theorems cover parameter-free single-qubit gates from I/X/Y/Z/H/S/Sdg/T/Tdg, either uncontrolled or controlled by target-disjoint positive/negative predicates. Controlled-SWAP has a separate exact involution and a context theorem limited to sequences of controlled-SWAP operations. These results do not establish semantics for controlled-CZ, mixed-gate controlled two-qubit contexts, or a general multi-qubit operator algebra.
+These require additional semantic definitions and proof obligations. The verified arbitrary-width context theorems cover parameter-free single-qubit gates from I/X/Y/Z/H/S/Sdg/T/Tdg, either uncontrolled or controlled by target-disjoint positive/negative predicates, as well as parameterized Rx/Ry/Rz inverse pairs and Rz composition. Controlled-SWAP has a separate exact involution theorem whose context lifting permits arbitrary preceding/following state transformations in the formal model. These results do not establish semantics for controlled-CZ, general controlled two-qubit operators, or a general tensor-product operator algebra.
 
 ## 6. Trusted computing base and proof policy
 
@@ -181,4 +185,4 @@ QProof depends on mathematical definitions and does not depend on QCI's Rust imp
 
 Consumers MUST NOT add a mandatory Lean/Mathlib runtime dependency merely to use reviewed theorem evidence. Rust consumers SHOULD depend on the pinned `quosep-qproof-catalog` crate rather than copying its identifiers, patterns, or theorem metadata. Integration metadata must identify the QCI semantic version, QProof revision/catalog, stable theorem or rule ID, exact preconditions, and equivalence/property being claimed. A consumer may report `Verified` only after checking all theorem preconditions and the required mapping assumptions; unsupported scope is `Unavailable`, and untrusted or stale evidence is `Unverified` or rejected.
 
-QOpt and QShrink consume the existing exact-equivalence rules through the shared Rust catalog. The new controlled-SWAP rule is exported by QProof but has not yet been adopted by their pinned catalog dependencies. Once integrated, QOpt may use it to produce optimization candidates, and QShrink may use it in its opt-in proof-aware reduction family. QShrink MUST still invoke its caller-owned failure oracle: theorem applicability establishes semantic preservation under the formal model, while an oracle `FAIL` independently establishes that the target failure remains reproducible. Ordinary operation/qubit deletion is not semantics-preserving in general and remains oracle-defined. QSim and QCUDA may use QProof semantics as reference contracts, but claims about implementation correctness require separate conformance/refinement evidence and differential testing. QPlanner and QOrchestrator may consume future proofs of stable policy/state-machine invariants without taking ownership of QProof.
+QOpt and QShrink consume the shared Rust catalog from a pinned QProof source revision (`3ec839aac53214cc8e818aa6cec03d0d3b8f782a` in their current component READMEs). That snapshot includes the fixed/phase identities and controlled-SWAP rule used by their current adapters. The newer Rx/Ry/Rz inverse and Rz-composition entries on QProof `main` are not yet integrated into those consumers; a catalog revision update and consumer-side matching/application work are required before claiming those rewrites are available in QOpt or QShrink. QShrink MUST still invoke its caller-owned failure oracle: theorem applicability establishes semantic preservation under the formal model, while an oracle `FAIL` independently establishes that the target failure remains reproducible. Ordinary operation/qubit deletion is not semantics-preserving in general and remains oracle-defined. QSim and QCUDA may use QProof semantics as reference contracts, but claims about implementation correctness require separate conformance/refinement evidence and differential testing. QPlanner and QOrchestrator may consume future proofs of stable policy/state-machine invariants without taking ownership of QProof.
