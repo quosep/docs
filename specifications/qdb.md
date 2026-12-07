@@ -20,7 +20,7 @@ The public API currently distinguishes:
 | Run | Experiment ID, lifecycle status, configuration, start/completion timestamps |
 | Event | Run ID, ordered sequence, event type, JSON payload, occurrence timestamp |
 | Result | Run ID, name, JSON payload, creation timestamp |
-| Report | Run ID, schema ID/version, format, serialized document, creation timestamp |
+| Report | Run ID, schema ID/producer component SemVer, format, serialized document, creation timestamp |
 | Artifact | Run ID, name, media type, optional checksum, byte length, binary payload |
 
 Runs transition from running to completed, failed, or cancelled. Events, results, reports, and artifacts are retained as separate append-oriented records. Completing a run and appending its lifecycle event are one transaction.
@@ -29,15 +29,15 @@ Runs transition from running to completed, failed, or cancelled. Events, results
 
 The public `Database` facade provides asynchronous operations for:
 
-- **Experiments:** create, retrieve, paginated list, case-insensitive name search, consistent experiment snapshots, and versioned export.
+- **Experiments:** create, retrieve, paginated list, case-insensitive name search, consistent experiment snapshots, and QDB-SemVer-governed export.
 - **Runs:** create, retrieve, list by experiment, filter by status, and transition to completed, failed, or cancelled.
 - **Events:** append and retrieve ordered run history.
 - **Results:** append JSON records and retrieve by run or exact record name.
-- **Reports:** append serialized report documents with schema identifier, version, and format; retrieve by run or search by schema/format.
+- **Reports:** append serialized report documents with schema identifier, producer component SemVer, and format; retrieve by run or search by schema/format.
 - **Artifacts:** store bytes, optionally calculate SHA-256, list metadata without loading bytes, retrieve payloads, search metadata, and verify stored byte length/checksum.
-- **Experiment interchange:** export/import a self-contained versioned `quosep.qdb.experiment` document. Exports include artifact bytes encoded with standard base64; import is transactional and validates byte lengths and supported SHA-256 checksums.
+- **Experiment interchange:** export/import a self-contained `quosep.qdb.experiment` document carrying QDB SemVer. Exports include artifact bytes encoded with standard base64; import is transactional and validates byte lengths and supported SHA-256 checksums.
 - **Snapshots:** read an experiment and its runs/events/results/reports/artifact metadata in one SQLite transaction. Large artifact bytes are fetched separately.
-- **SQLite maintenance:** integrity and migration-version health checks, WAL checkpoint modes, consistent backup via `VACUUM INTO`, and validated restore into a new file.
+- **SQLite maintenance:** integrity and latest-migration-ID health checks, WAL checkpoint modes, consistent backup via `VACUUM INTO`, and validated restore into a new file.
 
 List ordering, search matching, checksum interpretation, pagination edge cases, and transaction behavior are defined in the component README and API tests. Snapshot and export reads provide a consistent point-in-time view. Import conflicts or invalid data roll back the complete import.
 
@@ -47,9 +47,9 @@ SQLite is the only supported public backend. The public `DatabaseConfig` current
 
 The repository also contains:
 
-- PostgreSQL-specific versioned migrations, currently matching the logical two-step SQLite schema history;
-- an internal PostgreSQL adapter that opens a connection pool, applies those migrations, and reports the applied schema version;
-- CI migration tests against PostgreSQL 16, including fresh-install and version-one upgrade paths.
+- PostgreSQL-specific ordered migrations, currently matching the logical three-step SQLite migration history;
+- an internal PostgreSQL adapter that opens a connection pool, applies those migrations, and reports the latest applied migration ID;
+- CI migration tests against PostgreSQL 16, including fresh-install and legacy-schema upgrade paths.
 
 These are bootstrap and migration-validation capabilities only. The adapter is not exposed through `DatabaseConfig`, does not implement the public CRUD/snapshot/export/import contract, and is not selected by the public facade. PostgreSQL must therefore be described as planned/in progress, not as a supported backend.
 
