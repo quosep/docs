@@ -110,7 +110,7 @@ QPlanner is a separate planning component. It analyzes QCI circuits, evaluates Q
 
 ### 3.5 Reporting
 
-QReport owns structured report assembly and rendering. Its Rust API emits LaTeX source with escaped text, tables, display math, and optional quantikz circuit grids, plus versioned JSON, standalone HTML, and normalized CSV. The default package profile enables quantikz and physics; braket is an alternative notation package because it overlaps with physics commands. Opt-in typed adapters are implemented for QCI, QSim, QPlanner, QOpt, QProof, and QShrink. Benchmark and QOrchestrator adapters, a versioned cross-language artifact contract, and TeX-engine compilation integration remain future work. QReport does not execute the TeX toolchain.
+QReport owns structured report assembly and rendering. Its Rust API emits LaTeX source with escaped text, tables, display math, and optional quantikz circuit grids, plus versioned JSON, standalone HTML, and normalized CSV. The default package profile enables quantikz and physics; braket is an alternative notation package because it overlaps with physics commands. Opt-in typed adapters are implemented for QCI, QSim, QPlanner, QOpt, and QShrink. The separate proof-audit view is derived from QOpt candidate results; it does not call Lean or independently verify proofs. Benchmark and QOrchestrator adapters, a versioned cross-language artifact contract, and TeX-engine compilation integration remain future work. QReport does not execute the TeX toolchain.
 
 ### 3.6 Parallel batch execution
 
