@@ -336,7 +336,7 @@ Reset is non-unitary. It MUST NOT be treated as a Pauli gate or removed merely b
 
 ### 9.1 Scope
 
-Dynamic control is reserved as an optional schema-level feature named `dynamic.classical_if`, but it is **not part of the implemented QCI 1.0 Rust core**. The current `Operation` enum contains only `Gate`, `Measure`, `Reset`, and `Barrier`; it has no structured `if` variant or condition-expression model. Producers MUST NOT encode dynamic control by inventing ad hoc operations or metadata. A consumer of the current Rust core MUST reject such input rather than silently dropping or partially interpreting it. A future implementation requires a separately reviewed extension and conformance tests.
+Dynamic control is reserved as an optional schema-level feature named `dynamic.classical_if`, but it is **not part of the implemented QCI 1.1 Rust core**. The current `Operation` enum contains only `Gate`, `Measure`, `Reset`, and `Barrier`; it has no structured `if` variant or condition-expression model. Producers MUST NOT encode dynamic control by inventing ad hoc operations or metadata. A consumer of the current Rust core MUST reject such input rather than silently dropping or partially interpreting it. A future implementation requires a separately reviewed extension and conformance tests.
 
 ### 9.2 Condition model
 
@@ -721,7 +721,7 @@ The IR is designed to support incremental implementation.
 
 ### IR-0: Semantic core
 
-**Implementation status:** The implemented straight-line QCI 1.0 core is the accepted semantic baseline. The Rust crate provides versioned circuit/operation types, structural validation, Clifford classification, and the optional rkyv archive profile v1. Execution is outside QCI and is implemented in QSim. This specification is normative for the implemented core; sections explicitly marked proposed/deferred describe future extensions, not current Rust API support.
+**Implementation status:** The implemented straight-line QCI 1.1 core, including typed symbolic gate parameters and explicit binding/evaluation, is the accepted semantic baseline. The Rust crate provides versioned circuit/operation types, structural validation, Clifford classification, symbolic parameter resolution, and the optional rkyv archive profile v2. Execution is outside QCI and is implemented in QSim. Structured dynamic control and source metadata remain proposed/deferred and are not part of the current Rust API.
 
 - Define versioned circuit and operation data types.
 - Implement range, arity, uniqueness, and parameter validation.
