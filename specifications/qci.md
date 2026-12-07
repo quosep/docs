@@ -239,7 +239,7 @@ QCI 1.1 supports both numeric and symbolic angle parameters. Numeric values are 
 - `pi` is an angle-valued constant. Numeric angle literals are interpreted as radians without implicit degree conversion.
 - Parameter count and parameter type are determined by the gate definition.
 - A circuit containing an expression MUST declare `parameters.symbolic` in `required_features`. A reader that does not support the feature MUST reject the circuit.
-- Binding is explicit and happens outside circuit validation. Resolving an expression MUST reject missing or non-finite bindings, division by zero, and non-finite results.
+- Binding is explicit and happens outside circuit validation. Rust consumers can use Circuit::bind_parameters to create a numeric-only copy, clear the symbolic feature requirement, and leave the source circuit unchanged. Resolving an expression MUST reject missing or non-finite bindings, division by zero, and non-finite results.
 - Interchange encodings MUST preserve expression-tree structure, variable names, declared types, and exact binary64 literal values.
 
 The legacy `params` field remains available for numeric-only producers. New producers SHOULD use the canonical `parameter_values` field; a gate MUST NOT populate both representations.
