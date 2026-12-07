@@ -114,8 +114,8 @@ QProof formalizes the QCI 1.0 single-qubit rotation matrices for real angle $\\t
 
 | Gate | Matrix |
 |---|---|
-| $R_x(\theta)$ | $\\begin{bmatrix}\\cos(\\theta/2)&-i\\sin(\\theta/2)\\\\-i\\sin(\\theta/2)&\\cos(\\theta/2)\\end{bmatrix}$ |
-| $R_y(\theta)$ | $\\begin{bmatrix}\\cos(\\theta/2)&-\\sin(\\theta/2)\\\\\\sin(\\theta/2)&\\cos(\\theta/2)\\end{bmatrix}$ |
+| $R_x(\theta)$ | $\begin{bmatrix}\cos(\theta/2)&-i\sin(\theta/2)\\-i\sin(\theta/2)&\cos(\theta/2)\end{bmatrix}$ |
+| $R_y(\theta)$ | $\begin{bmatrix}\cos(\theta/2)&-\sin(\theta/2)\\\sin(\theta/2)&\cos(\theta/2)\end{bmatrix}$ |
 | $R_z(\theta)$ | $\\operatorname{diag}(e^{-i\\theta/2},e^{i\\theta/2})$ |
 
 For each axis, QProof proves both exact inverse orders: $R_{\\mathrm{axis}}(-\\theta)R_{\\mathrm{axis}}(\\theta)=I$ and $R_{\\mathrm{axis}}(\\theta)R_{\\mathrm{axis}}(-\\theta)=I$. The rule-specific arbitrary-width and controlled-context theorems lift these local identities through arbitrary prefix/suffix state transformations. The catalog exports `rotation.rx.inverse`, `rotation.ry.inverse`, and `rotation.rz.inverse` v1.
