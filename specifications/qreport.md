@@ -54,7 +54,7 @@ Circuit depth uses an ASAP dependency schedule. Every gate, measurement, and res
 
 QReport also exposes `optimization_application_report` for QOpt's `SelectedOptimizationResult`. It records the selected rewrite rule IDs and candidate fingerprints, source operation indices, replacement operation counts, before/after structural deltas, and output-operation provenance. It consumes the result; it does not select candidates, apply rewrites, or re-run QProof. Proposal reports and applied-optimization reports remain distinct.
 
-These additions remain in-process typed Rust APIs. The QExperiment adapter consumes validated experiment models and recorded paired summaries; it does not execute trials or infer missing values. QReport's own JSON output is a SemVer-governed report envelope carrying the QReport component version.
+These additions remain in-process typed Rust APIs. The QExperiment adapter consumes validated experiment models and recorded paired summaries; it does not execute trials or infer missing values. QReport's own JSON output is a SemVer-governed report envelope carrying the QReport component SemVer.
 
 ## 6. Output formats and reproducibility metadata
 
@@ -67,7 +67,7 @@ The structured report model supports four output paths:
 
 JSON is currently an output format, not a deserialization contract. In particular, serialized `TrustedLatex` is source text and must not be treated as safe input to a TeX compiler. HTML output escapes it and does not execute it.
 
-`ReportProvenance` is optional caller-supplied metadata for Quosep/QReport versions, source revision, component revisions, platform, architecture, compiler, input fingerprint, random seed, and execution configuration. Typed adapters populate pinned component revisions and seeds available at their call sites. They do not guess host platform/compiler information or synthesize an input fingerprint when those values were not provided.
+`ReportProvenance` is optional caller-supplied metadata for component SemVer values, exact source revisions, platform, architecture, compiler, input fingerprint, random seed, and execution configuration. Typed adapters populate component SemVer and pinned source revisions available at their call sites. They do not guess host platform/compiler information or synthesize an input fingerprint when those values were not provided.
 
 QDB persistence uses the same structured report model through the stable
 `quosep.qreport` schema identifier, QReport SemVer, and `json` format.
@@ -82,7 +82,7 @@ The default QReport build remains independent of QCI and QSim. The opt-in `platf
 
 The execution adapter summarizes state-vector dimension and norm, trajectory measurement/register data, stabilizer diagnostics, and per-outcome shot counts instead of embedding a potentially very large Debug dump of the complete simulator state. The optional QExperiment adapter adds experiment overview, arm/workload/environment tables, trial correctness status, provenance, and paired descriptive summaries from QExperiment's analysis API.
 
-These adapters consume pinned Rust component APIs directly. They are not yet a versioned serialized artifact schema, and they do not establish a stable cross-language or cross-version interchange contract.
+These adapters consume pinned Rust component APIs directly. They are not yet a stable cross-language serialized artifact interchange contract, and they do not establish a stable cross-language or cross-version interchange contract.
 
 Future work includes:
 
