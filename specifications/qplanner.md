@@ -106,7 +106,7 @@ Every successful plan MUST explain:
 
 The explanation should use stable machine-readable reason codes with human-readable descriptions layered on top. It should not depend on unstable debug formatting.
 
-Reproducibility metadata should include the QCI IR version, QPlanner policy version, selected backend identity/version when available, and a digest or stable identity for the input circuit when a canonical identity contract exists. Do not invent a circuit digest before canonicalization is specified.
+Reproducibility metadata should include the QCI SemVer, QPlanner policy version, selected backend identity/version when available, and a digest or stable identity for the input circuit when a canonical identity contract exists. Do not invent a circuit digest before canonicalization is specified.
 
 ## 7. Responsibilities explicitly excluded
 
