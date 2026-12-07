@@ -55,9 +55,8 @@
 - [x] Formalize arbitrary-angle Rx/Ry/Rz inverse pairs in arbitrary-width contexts and exact Rz angle composition; Rx/Ry composition and general symbolic rotation algebra remain deferred.
 - [x] Export the canonical versioned rewrite catalog through a runtime-free Rust crate, with CI checking theorem-reference names against the Lean source and a separate Lean build/axiom audit.
 
-**Verification status:** The initial single-qubit context extension passed in [run 47461773458](https://github.com/quosep/qproof/actions/runs/47461773458). The arbitrary-width statevector and embedded-operator foundation passed in [run 47476066137](https://github.com/quosep/qproof/actions/runs/47476066137). Embedded-operator composition and the rule-specific n-qubit context theorems for all six v1 rules passed build and the 289-declaration axiom audit in [run 47476612215](https://github.com/quosep/qproof/actions/runs/47476612215). The subsequent controlled-gate extension, including positive/negative predicates, target-disjoint composition, and six rule-specific controlled-context theorems, passed Lean build and axiom audit in [run 47478814844](https://github.com/quosep/qproof/actions/runs/47478814844). The accepted axiom set remains `propext`, `Classical.choice`, and `Quot.sound`.
-
-**Exit criteria:** Met for arbitrary-width circuits composed of parameter-free single-qubit gates from I/X/Y/Z/H/S/Sdg, with optional target-disjoint positive/negative controls. A controlled rewrite pair must share the same target and identical ordered control predicates. Multi-qubit gate operators, measurement, reset, noise, dynamic classical control, cross-repository QCI conformance, and stronger independent proof checking remain future work.
+**Verification status:** The current QProof `main` revision (`ed164b1584e8a1c8b35dc011a91642e8693cc80a`) passes Lean build, axiom audit, and Rust catalog checks in [QProof CI run 47773672520](https://github.com/quosep/qproof/actions/runs/47773672520). The accepted axiom set remains `propext`, `Classical.choice`, and `Quot.sound`.
+**Exit criteria:** Met for the currently declared proof catalog: fixed single-qubit identities and controlled contexts, arbitrary-width CZ/SWAP involutions, controlled-SWAP cancellation under arbitrary prefix/suffix contexts, Rx/Ry/Rz inverse pairs, and Rz angle composition. Measurement, reset, noise, dynamic classical control, controlled-CZ, a general tensor-product algebra, and exhaustive Rust-to-Lean statevector refinement remain outside the verified scope.
 
 ## Phase 4 — qopt foundation
 
@@ -69,7 +68,7 @@
 - [x] Preserve source-operation indices and optional IDs; emit deterministic candidate fingerprints.
 
 **Implementation status:** QOpt now provides deterministic proposal generation from a pinned QProof catalog, explicit fingerprint-selected application, and bounded QCI equality saturation. It revalidates requested fingerprints against the exact input, rejects overlapping or metadata-destructive selections, and returns new circuit values with rewrite and per-operation provenance. The E-graph adapter admits only rewrites with both local and circuit-context proof status Verified; graph/iteration limits and gate-count/two-qubit-count extraction costs are explicit. The current consumer pin does not yet include the newest QProof Rx/Ry/Rz inverse and Rz-composition rules. Latest observed QOpt main CI passes in [run 47710558713](https://github.com/quosep/qopt/actions/runs/47710558713).
-**Exit criteria:** Partial. Candidate generation, local proof metadata, arbitrary-width single-qubit context proof gating, and provenance are implemented. Materialization remains deferred until an explicit application/provenance contract is designed. Cost prediction remains deferred pending benchmark evidence.
+**Exit criteria:** The current QOpt MVP is implemented: deterministic candidate generation, fingerprint-selected application, bounded equality saturation, proof gating, and provenance. Backend runtime prediction, calibrated cost models, and hardware-aware cost estimates remain deferred.
 
 ## Phase 5 — qsim backend portfolio
 
@@ -183,7 +182,8 @@ A successful result on one family must not be generalized to arbitrary circuits.
 - [x] Connect QOpt proposal generation to the pinned QProof v1 catalog; report stable rule IDs, theorem references, local/context proof statuses, source indices, and fingerprints.
 - [x] Add explicit fingerprint-selected candidate application and bounded proof-gated QCI equality saturation; export new circuits with rewrite and per-operation provenance.
 - [x] Connect QShrink to a caller-owned QSim trajectory oracle; preserve a deterministic measurement predicate and emit minimization status plus reduction trace.
-- [ ] Add explicit external QCUDA registration and hardware-gated integration validation.
+- [x] Add explicit external QCUDA registration through the caller-owned QSim registry.
+- [ ] Run the QCUDA differential/integration tests on real NVIDIA hardware and measure end-to-end performance.
 - [x] Define and integrate the bounded QCI 1.0-compatible OpenQASM 3 interchange adapter into the `quosep` CLI (`validate --input`, `run --input`, and `export --format openqasm3`).
 - [ ] Expand the accepted OpenQASM language subset as QCI semantics and conformance coverage grow.
 - [ ] Add reusable cross-repository examples and end-to-end workflows.
@@ -192,7 +192,7 @@ A successful result on one family must not be generalized to arbitrary circuits.
 
 **Initial vertical slice verified:** The `quosep/cli` Rust CI passes formatting, Clippy with warnings denied (including all-feature compilation), unit tests, and command-level end-to-end tests in [run 47486413291](https://github.com/quosep/cli/actions/runs/47486413291), commit `e379a11cdbe9e7cc278720dbdcc447049c2c3f28`. The implementation includes Bell-circuit validation/execution/reporting, QOpt/QProof-backed proposal generation, QShrink reduction with a QSim trajectory oracle, and opt-in explicit QCUDA registration. The OpenQASM 3 adapter is now wired into `quosep validate --input`, `quosep run --input`, and `quosep export`; the adapter and CLI both pass formatting, Clippy, and tests in [CLI run 47597278704](https://github.com/quosep/cli/actions/runs/47597278704) and [adapter run 47597021920](https://github.com/quosep/openqasm3-layer/actions/runs/47597021920). It accepts only the documented QCI 1.0-compatible OpenQASM 3 subset, not arbitrary OpenQASM programs; it does not compile TeX to PDF, verify QCUDA on real hardware, or orchestrate distributed jobs.
 
-**Exit criteria:** Partial. CPU execution/reporting, proof-aware proposal generation, a deterministic QShrink/QSim oracle workflow, optional explicit QCUDA registration, and typed QReport adapters are implemented and CI-verified. The full platform integration remains incomplete until versioned artifact schemas, real-device QCUDA validation, broader user circuit interchange, and reusable cross-component workflows are implemented.
+**Exit criteria:** Partial. CPU execution/reporting, proof-gated QOpt proposal and selected-application workflows, bounded equality saturation, a deterministic QShrink/QSim oracle workflow, explicit QCUDA registration, typed QReport adapters, and the bounded OpenQASM 3 import/export path are implemented and CI-verified. The full platform integration remains incomplete until versioned artifact schemas, real-device QCUDA validation, broader user circuit interchange, and reusable cross-component workflows are implemented.
 
 
 ## Phase 11 — QOrchestrator single-node OTP core
