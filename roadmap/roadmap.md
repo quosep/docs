@@ -240,7 +240,6 @@ A successful result on one family must not be generalized to arbitrary circuits.
 
 **Exit criteria:** QExperiment can reproduce a paired experiment from immutable inputs and recorded environment/configuration, distinguish correctness from performance, regenerate summaries from raw observations, and preserve links to QDB/QReport artifacts. Mathematical and solver milestones require explicit assumptions, versioned mappings, and tests or proofs appropriate to the evidence type.
 
-
 ## Phase 13 — QDB SQLite persistence
 
 - [x] Implement the public asynchronous SQLite-backed database facade for experiments, runs, ordered events, results, serialized reports, and opaque artifacts.
@@ -252,3 +251,18 @@ A successful result on one family must not be generalized to arbitrary circuits.
 - [ ] Verify full SQLite/PostgreSQL backend-contract parity.
 
 **Current status:** The public API remains SQLite-only. The internal PostgreSQL module currently connects, applies migrations, and performs a health check; it is not a supported selectable backend. The QDB workflow first exposed a rustfmt difference, corrected in commit `6f5357bbdfce503998d74a281d1b8e943eab4335`; the next run passed formatting but exposed two compile errors in the internal PostgreSQL bootstrap, corrected in commit `3650c7beede75e92c837b10a11a844a24d1ef27e`. The corrected internal bootstrap passes formatting, the full test suite, and Clippy in [QDB CI run 47780258012](https://github.com/quosep/qdb/actions/runs/47780258012).
+
+## Phase 14 — Project-level SemVer consistency
+
+- [x] Establish the platform policy that public APIs and project-owned definitions are versioned by their owning project's SemVer, rather than by independent per-definition suffixes or fields (RFC 0001).
+- [x] Migrate the initial QProof-centered dependency chain (QProof, QOpt, QShrink, pyquosep, QReport, CLI, and Shor) to project-level QProof version metadata and immutable source-revision provenance.
+- [ ] Inventory version-bearing identifiers and metadata across all Quosep repositories, including `_V1` names, per-definition version fields, catalog revisions, and duplicated project-version constants.
+- [ ] Classify each occurrence as either project-owned API/definition versioning or an independently versioned compatibility boundary. Record the owning project and rationale for every retained independent version.
+- [ ] Migrate remaining project-owned public API and definition versions to the owning project's SemVer; keep stable definition IDs free of embedded version suffixes where the suffix only duplicates project versioning.
+- [ ] Retain independent versions where they represent separately evolvable contracts, including serialization/archive profiles, persisted artifact schemas, wire protocols, fingerprints, and algorithm/model revisions; document compatibility and migration rules for each.
+- [ ] Ensure persisted results and cross-repository artifacts record the relevant project SemVer and immutable source revision, alongside any independent schema/protocol version required to decode them.
+- [ ] Update specifications, generated documentation, fixtures, bindings, and compatibility tests; verify consumers reject genuinely incompatible schema/protocol versions without confusing them with project SemVer.
+
+**Scope note:** This phase is an audit and targeted migration, not a blanket removal of every `_V1` suffix. A suffix that identifies an independently versioned schema, serialization format, protocol, fingerprint contract, or algorithm revision must remain unless its owning contract is deliberately redesigned.
+
+**Exit criteria:** Every version-bearing identifier in the Quosep repositories has an explicit owner and classification. Project API/definition compatibility follows the owning project's SemVer; independent compatibility boundaries retain their own documented versioning. Persisted and exchanged artifacts carry enough version and source-revision metadata to identify both the implementation and the contract needed to interpret them.
