@@ -1,6 +1,6 @@
 # QOpt — Proof-Aware Circuit Optimization Specification
 
-> **Status:** Proof-gated candidate generation, explicit fingerprint-selected application, and bounded QCI equality saturation are implemented. The pinned QProof v1 single-qubit and controlled-SWAP arbitrary-context theorems passed Lean build and axiom-audit CI in [QProof CI](https://github.com/quosep/qproof/actions/runs/47614882879). The QOpt candidate generator and E-graph integration against that exact QProof revision passed format, Clippy, and tests in [QOpt CI](https://github.com/quosep/qopt/actions/runs/47615092165). QOpt validates selected fingerprints against a fresh candidate-generation pass, rejects overlapping or metadata-destructive selections, and records rewrite and per-operation source provenance. The CLI exposes both explicit selection and automatic materialization through `quosep optimize apply`.  
+> **Status:** Proof-gated candidate generation, explicit fingerprint-selected application, and bounded QCI equality saturation are implemented. The pinned QProof v1 single-qubit and controlled-SWAP arbitrary-context theorems passed Lean build and axiom-audit CI in [QProof CI](https://github.com/quosep/qproof/actions/runs/47773672520). The QOpt candidate generator and E-graph integration against that exact QProof revision passed format, Clippy, and tests in [QOpt CI](https://github.com/quosep/qopt/actions/runs/47710558713). QOpt validates selected fingerprints against a fresh candidate-generation pass, rejects overlapping or metadata-destructive selections, and records rewrite and per-operation source provenance. The CLI exposes both explicit selection and automatic materialization through `quosep optimize apply`.  
 > **Authority:** QCI 1.0 defines circuit semantics. QProof owns formal identity proofs. QOpt owns optimization candidate generation and cost reasoning.  
 > **Implementation:** https://github.com/quosep/qopt
 
@@ -29,7 +29,7 @@ The pinned QProof revision formalizes arbitrary-width computational-basis states
 
 QCI validation supplies target/control bounds and gate parameter validity. When a candidate contains controls, QOpt selects the controlled-context theorem; otherwise it selects the uncontrolled embedded-context theorem. A single-qubit candidate still requires adjacent parameter-free operations with the same target and identical ordered control predicates, including positive and negative controls. The replacement retains those controls. A controlled-SWAP candidate still requires the same ordered two-target list, identical ordered positive/negative controls, distinct targets, and controls disjoint from both targets. The arbitrary-context theorems now cover both rewrite families in mixed-gate unitary circuits. If the whole circuit contains measurement, reset, barriers, classical bits, or feature declarations, context proof is Unavailable. If a caller-supplied, untrusted catalog carries copied theorem-reference strings, context proof remains Unverified. Local identity status is reported separately.
 
-This does not establish the individual semantics of every QCI gate: parameterized rotations, CZ, and other multi-qubit gates are not local rewrite patterns in the current catalog, but they may appear in the surrounding unitary context. Measurement, reset, barriers, classical bits, and feature declarations remain outside the verified QCI context bridge. Controlled single-qubit gates are covered only under the identical-control pair precondition above. Controlled-SWAP cancellation is covered under arbitrary unitary-only QCI circuit contexts. Candidate generation remains proposal-only. Separately, the QCI E-graph adapter may materialize a new extracted circuit, but it admits a rewrite only when both local and whole-circuit proof statuses are Verified. The adapter never mutates the caller's input circuit.
+This does not establish the individual semantics of every QCI gate: parameterized rotations, CZ, and other multi-qubit gates are not local rewrite patterns in the current catalog, but they may appear in the surrounding unitary context. Measurement, reset, barriers, classical bits, and feature declarations remain outside the verified QCI context bridge. Controlled single-qubit gates are covered only under the identical-control pair precondition above. Controlled-SWAP cancellation is covered under arbitrary unitary-only QCI circuit contexts. Candidate generation remains a proposal API and does not mutate its input. The separate `apply_selected_candidates` API materializes exactly the requested, freshly revalidated fingerprints into a new QCI circuit. The QCI E-graph adapter also materializes a separately extracted circuit, admitting a rewrite only when both local and whole-circuit proof statuses are Verified. Neither path mutates the caller's input circuit.
 
 Every candidate MUST include:
 - stable rule ID and rule version;
@@ -80,7 +80,7 @@ The context-proof eligibility check is a separate whole-circuit scan. For both s
 
 QOpt MUST NOT commute operations, reorder targets, cross barriers, cross measurement/reset, or infer control-flow equivalence in v1. The controlled-SWAP matcher conservatively requires identical ordered targets even though the mathematical SWAP permutation is symmetric. It MUST NOT match a pattern based only on gate names while ignoring targets, controls, parameters, or operation ordering.
 
-The replacement is a local candidate sequence, not yet a whole-circuit rewrite. The controlled-SWAP rule has an empty replacement sequence and deletes the adjacent pair. QOpt does not add an identity-elimination rule unless QProof provides an appropriate verified rule.
+A candidate describes a local replacement, but QOpt can apply selected candidates to produce a new whole-circuit value. The controlled-SWAP rule has an empty replacement sequence and deletes the adjacent pair. The QCI E-graph adapter can also extract a whole-circuit representative from the equalities it admitted; it does not imply that the extracted circuit is globally optimal.
 
 ## 4. Candidate generation and determinism
 
@@ -140,7 +140,7 @@ A missing or stale proof-catalog entry is a rejection, not a warning that permit
 ## 9. Non-goals
 
 The initial implementation does not provide:
-- arbitrary n-qubit mixed-gate whole-circuit equivalence proofs (the restricted single-qubit context subset and SWAP-only controlled-SWAP sequence context are verified);
+- arbitrary n-qubit whole-circuit equivalence proofs beyond the catalog's rule-specific local identities and context theorems; controlled-SWAP cancellation is verified under arbitrary unitary-only QCI contexts, not only SWAP-only sequences;
 - arbitrary commutation or gate reordering;
 - global-phase rewrites;
 - rewrites where the adjacent gates have different control predicates;
