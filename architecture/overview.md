@@ -17,6 +17,7 @@ The proposed component boundaries are:
 - `qopt`: candidate optimization, e-graphs, and cost models;
 - `qsim`: execution backends, execution contracts, and capability declarations;
 - `qplanner`: circuit analysis and deterministic execution-plan selection;
+- `qexperiment`: reproducible control/treatment experiments, trial protocols, correctness gates, and analysis;
 - `qcuda`: optional GPU acceleration;
 - `parallel`: bounded in-process execution of independent QSim jobs;
 - `qorchestrator`: Elixir/OTP job lifecycle, bounded scheduling, worker supervision, retry, and cancellation; current v0.1 is single-node, with multi-machine execution deferred.
@@ -53,12 +54,21 @@ qorchestrator (Elixir/OTP)
   -> parallel for bounded local batches
 
 quosep composes user-facing workflows;
-qreport consumes result artifacts.
+qexperiment compares component outputs;
+qdb stores experiment evidence; qreport presents it.
 ```
 
 The OpenQASM adapter depends on QCI; QCI does not depend on any frontend or parser. The initial adapter handles the implemented QCI 1.0 straight-line subset (register declarations, supported gates and controls, numeric angle expressions, measurement, reset, and barriers); unsupported OpenQASM constructs are rejected rather than discarded. Its parser is not a full OpenQASM 3 compiler frontend. All components consume the shared IR contract or a documented derived format. The IR must not depend on a backend's private representation. Proof metadata must not change circuit execution semantics. Orchestration must not become a mandatory dependency of local tools.
 
 ## 3. Core architectural contracts
+
+### 3.0 Experimental evidence
+
+QExperiment defines reproducible comparisons across QOpt, QShrink, QSim, and QPlanner. It records immutable workloads, control/treatment arms, trial schedules, environment metadata, correctness outcomes, raw observations, and analysis methods. QDB owns persistence and QReport owns presentation; QExperiment duplicates neither role. See [QExperiment specification](../specifications/qexperiment.md) and [mathematical and experimental foundations](mathematical-and-experimental-foundations.md).
+
+A performance comparison is eligible only after its declared correctness gate passes. Formal theorem evidence, solver output, differential tests, and empirical measurements remain separately labeled. A/B naming alone does not justify a causal claim.
+
+
 
 ### 3.1 Circuit representation
 
