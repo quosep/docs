@@ -54,14 +54,14 @@ Circuit depth uses an ASAP dependency schedule. Every gate, measurement, and res
 
 QReport also exposes `optimization_application_report` for QOpt's `SelectedOptimizationResult`. It records the selected rewrite rule IDs and candidate fingerprints, source operation indices, replacement operation counts, before/after structural deltas, and output-operation provenance. It consumes the result; it does not select candidates, apply rewrites, or re-run QProof. Proposal reports and applied-optimization reports remain distinct.
 
-These additions remain in-process typed Rust APIs. The QExperiment adapter consumes validated experiment models and recorded paired summaries; it does not execute trials or infer missing values. QReport's own JSON output remains a versioned report envelope.
+These additions remain in-process typed Rust APIs. The QExperiment adapter consumes validated experiment models and recorded paired summaries; it does not execute trials or infer missing values. QReport's own JSON output is a SemVer-governed report envelope carrying the QReport component version.
 
 ## 6. Output formats and reproducibility metadata
 
 The structured report model supports four output paths:
 
 - LaTeX source via `render`, including quantikz circuit diagrams;
-- JSON via `render_json`, wrapped in the explicit `quosep.qreport` schema identifier and schema version 1;
+- JSON via `render_json`, wrapped in the stable `quosep.qreport` schema identifier and `qreport_version` containing the QReport SemVer;
 - standalone HTML via `render_html`, with escaped text, no scripts or remote assets, and trusted LaTeX displayed as source;
 - normalized long-form CSV via `render_csv`, with one record per value so heterogeneous report tables remain rectangular.
 
@@ -70,7 +70,7 @@ JSON is currently an output format, not a deserialization contract. In particula
 `ReportProvenance` is optional caller-supplied metadata for Quosep/QReport versions, source revision, component revisions, platform, architecture, compiler, input fingerprint, random seed, and execution configuration. Typed adapters populate pinned component revisions and seeds available at their call sites. They do not guess host platform/compiler information or synthesize an input fingerprint when those values were not provided.
 
 QDB persistence uses the same structured report model through the stable
-`quosep.qreport` schema identifier, schema version 1, and `json` format.
+`quosep.qreport` schema identifier, QReport SemVer, and `json` format.
 QReport exposes `render_qdb_document` to produce the JSON document accepted by
 QDB's `store_report` API. QDB owns the record identifier and timestamp;
 QReport owns the document schema. This is a serialization contract, not a
