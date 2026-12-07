@@ -1,6 +1,6 @@
 # QExperiment — Reproducible Quantum Experiments
 
-> **Status:** The initial Rust model and descriptive-analysis foundation are implemented in [quosep/qexperiment](https://github.com/quosep/qexperiment). This document remains the protocol design; implemented scope and deferred work are tracked in the repository README. Execution, persistence, serialization, adapters, and inferential statistics are not yet implemented.
+> **Status:** The initial Rust model, descriptive-analysis foundation, and paired control-minus-treatment summaries are implemented in [quosep/qexperiment](https://github.com/quosep/qexperiment). This document remains the protocol design; implemented scope and deferred work are tracked in the repository README. Execution, persistence, serialization, adapters, and inferential statistics are not yet implemented.
 
 ## 1. Purpose
 
