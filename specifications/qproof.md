@@ -1,7 +1,7 @@
 # QProof — Formal Quantum Gate Semantics and Rewrite Proofs
 
 > **Document status:** The current `main` revision (`ed164b1584e8a1c8b35dc011a91642e8693cc80a`) contains Lean-verified arbitrary-width context theorems for the fixed/phase rewrite catalog, controlled-SWAP cancellation, Rx/Ry/Rz inverse pairs, and exact Rz angle composition. Lean build, axiom audit, and Rust catalog checks pass in [QProof CI](https://github.com/quosep/qproof/actions/runs/47779319946). The accepted axiom set is `propext`, `Classical.choice`, and `Quot.sound`.  
-> **Semantic baseline:** QCI 1.0 gate matrix convention  
+> **Semantic baseline:** QCI SemVer 0.3.0 gate matrix convention  
 > **Toolchain:** Lean 4.36.0  
 > **Math library:** Mathlib4 commit fc4f59e577feb1a4956671bc04ac18aaaf8cd842  
 > **Implementation:** [quosep/qproof](https://github.com/quosep/qproof)
@@ -25,7 +25,7 @@ QProof does not execute circuits, optimize or shrink circuits, parse QCI archive
 
 The first implementation formalizes exact single-qubit operators as 2×2 matrices over the complex numbers. Matrix multiplication is the operator-composition operation.
 
-The gate matrices MUST match the QCI 1.0 convention. The fixed gate matrices include:
+The gate matrices MUST match the QCI SemVer 0.3.0 convention. The fixed gate matrices include:
 
 | Gate | Matrix |
 |---|---|
@@ -62,7 +62,7 @@ The initial rewrite rules use exact operator equality unless a rule explicitly d
 
 QProof defines `SingleQubitContextEq`: two 2×2 operators remain equal when the same arbitrary 2×2 prefix and suffix operators are composed around them.
 
-The fixed-gate layer defines the QCI single-qubit subset `I, X, Y, Z, H, S, Sdg, T, Tdg`, maps each gate to its normative QCI 1.0 matrix, and composes a gate list in QCI array execution order. The generic pair-rewrite theorem has since been generalized: an exact local product replacement is preserved under arbitrary preceding and following quantum-state transformations, not only a modeled one-qubit gate sequence. Rule-specific context theorems are provided for all v1 rewrites, including both S/Sdg orders.
+The fixed-gate layer defines the QCI single-qubit subset `I, X, Y, Z, H, S, Sdg, T, Tdg`, maps each gate to its normative QCI SemVer 0.3.0 matrix, and composes a gate list in QCI array execution order. The generic pair-rewrite theorem has since been generalized: an exact local product replacement is preserved under arbitrary preceding and following quantum-state transformations, not only a modeled one-qubit gate sequence. Rule-specific context theorems are provided for all v1 rewrites, including both S/Sdg orders.
 
 The initial implementation and one-qubit rule-specific context theorems passed Lean compilation and axiom audit in [run 47461773458](https://github.com/quosep/qproof/actions/runs/47461773458). QOpt and QShrink consume the shared runtime-free Rust catalog from QProof source revision `a4570c9eb28a05af1a89f3a7717b02aa3bd8e185`; the current catalog, rotation declarations, Lean build, axiom audit, and Rust catalog tests passed in [QProof CI](https://github.com/quosep/qproof/actions/runs/47779319946).
 
@@ -76,7 +76,7 @@ Rule-specific arbitrary-width controlled-context theorems are provided for all v
 
 ## 3.2 QCI two-qubit reference semantics
 
-`QProof/MultiQubit.lean` adds an arbitrary-width computational-basis semantics for the two native QCI 1.0 two-qubit gates:
+`QProof/MultiQubit.lean` adds an arbitrary-width computational-basis semantics for the two native QCI SemVer 0.3.0 two-qubit gates:
 
 - **CZ:** multiplies the amplitude by `-1` exactly when both target bits are one, matching the QCI $|11\\rangle$ phase convention.
 - **SWAP:** exchanges the two target coordinates in the basis assignment, preserving the corresponding amplitudes.
@@ -103,14 +103,14 @@ The Lean declarations, arbitrary-width arbitrary-context theorem, axiom audit, a
 
 ## 3.3 T and Tdg phase semantics
 
-The QCI 1.0 single-qubit subset now includes `T` and `Tdg` with their exact diagonal operators. The $|1\\rangle$ component receives the phases $e^{i\\pi/4}$ and $e^{-i\\pi/4}$, respectively. QProof proves both multiplication orders are the identity, rather than treating Tdg as an informal label for an assumed inverse.
+The QCI SemVer 0.3.0 single-qubit subset now includes `T` and `Tdg` with their exact diagonal operators. The $|1\\rangle$ component receives the phases $e^{i\\pi/4}$ and $e^{-i\\pi/4}$, respectively. QProof proves both multiplication orders are the identity, rather than treating Tdg as an informal label for an assumed inverse.
 
 The new `phase.t.adjoint-inverse` rule has a stable identifier and two ordered patterns: T followed by Tdg, and Tdg followed by T. Both are proven in arbitrary-width embedded contexts and in controlled contexts with identical target and control predicates, including positive and negative controls. The Rust catalog maps QCI `Gate::T` and `Gate::Tdg` to these Lean constructors and exports the new rule. The T/Tdg identities and their embedded/controlled context theorems are included in the current verified Lean build and axiom audit in [QProof CI](https://github.com/quosep/qproof/actions/runs/47779319946).
 
 
 ## 3.4 Parameterized rotation semantics
 
-QProof formalizes the QCI 1.0 single-qubit rotation matrices for real angle $\\theta$ (radians):
+QProof formalizes the QCI SemVer 0.3.0 single-qubit rotation matrices for real angle $\\theta$ (radians):
 
 | Gate | Matrix |
 |---|---|
@@ -181,7 +181,7 @@ A passing build demonstrates that the declarations type-check under the pinned t
 
 ## 7. Integration boundary
 
-QProof depends on mathematical definitions and does not depend on QCI's Rust implementation, QSim, QOpt, or QShrink. The mapping from QCI 1.0 gate names to formal definitions is documented. Rust CI conformance fixtures check QCI v1 gate-to-Lean constructor/operator mapping, reject unsupported single-qubit variants, and check operation-array order plus positive/negative control representation. QOpt's controlled-SWAP matcher additionally checks identical ordered controls and target/control disjointness; callers still validate QCI bounds. Exhaustive Rust-to-Lean state-vector correspondence and broader semantic conformance remain future work.
+QProof depends on mathematical definitions and does not depend on QCI's Rust implementation, QSim, QOpt, or QShrink. The mapping from QCI SemVer 0.3.0 gate names to formal definitions is documented. Rust CI conformance fixtures check QCI v1 gate-to-Lean constructor/operator mapping, reject unsupported single-qubit variants, and check operation-array order plus positive/negative control representation. QOpt's controlled-SWAP matcher additionally checks identical ordered controls and target/control disjointness; callers still validate QCI bounds. Exhaustive Rust-to-Lean state-vector correspondence and broader semantic conformance remain future work.
 
 Consumers MUST NOT add a mandatory Lean/Mathlib runtime dependency merely to use reviewed theorem evidence. Rust consumers SHOULD depend on the pinned `quosep-qproof-catalog` crate rather than copying its identifiers, patterns, or theorem metadata. Integration metadata must identify the QCI SemVer, QProof SemVer and source revision, stable theorem or rule ID, exact preconditions, and equivalence/property being claimed. A consumer may report `Verified` only after checking all theorem preconditions and the required mapping assumptions; unsupported scope is `Unavailable`, and untrusted or stale evidence is `Unverified` or rejected.
 
