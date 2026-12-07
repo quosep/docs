@@ -72,7 +72,7 @@ Backend-specific physical types may differ. Normalize values into the existing p
 
 ## 6. Validation and current CI note
 
-The repository has a shared backend-contract test suite for public domain behavior and separate PostgreSQL migration tests. An earlier `main` workflow run failed at `cargo fmt --all -- --check` because `src/backend/postgres.rs` had formatting differences; that formatting issue was corrected in commit `6f5357bbdfce503998d74a281d1b8e943eab4335`. The failed run skipped tests and Clippy, so it did not establish a failure in database behavior. The post-fix workflow is tracked in the [QDB Actions history](https://github.com/quosep/qdb/actions); consult that page for its current result.
+The repository has a shared backend-contract test suite for public domain behavior and separate PostgreSQL migration tests. The first post-documentation run exposed a rustfmt difference in `src/backend/postgres.rs`; it was corrected in commit `6f5357bbdfce503998d74a281d1b8e943eab4335`. The next run passed formatting but exposed two compile errors in the internal PostgreSQL bootstrap; those were corrected in commit `3650c7beede75e92c837b10a11a844a24d1ef27e`. These failures occurred in the internal bootstrap, not in the public SQLite domain API. The post-fix workflow is tracked in the [QDB Actions history](https://github.com/quosep/qdb/actions); consult that page for its current result.
 
 ## 7. Explicit non-goals
 
