@@ -1,6 +1,6 @@
 # Quantum Development Platform — Roadmap
 
-> **Status:** Proposed sequence; no milestone is complete merely because it appears here.  
+> **Status:** Checkboxes record implementation status verified against the current repositories and their tests/docs; unchecked items are future work, not implied capabilities.  
 > **Rule:** Each phase has explicit exit criteria. Do not advance by adding features while correctness contracts remain ambiguous.
 
 ## Phase 0 — Direction and semantic baseline
@@ -67,7 +67,7 @@
 - [x] Add arbitrary-width QCI circuit-context proof gating for parameter-free I/X/Y/Z/H/S/Sdg single-qubit gates, including positive/negative controls with identical pair predicates; unsupported contexts remain Unavailable and untrusted catalogs remain Unverified.
 - [x] Preserve source-operation indices and optional IDs; emit deterministic candidate fingerprints.
 
-**Implementation status:** QOpt now provides deterministic proposal generation from a pinned QProof catalog, explicit fingerprint-selected application, and bounded QCI equality saturation. It revalidates requested fingerprints against the exact input, rejects overlapping or metadata-destructive selections, and returns new circuit values with rewrite and per-operation provenance. The E-graph adapter admits only rewrites with both local and circuit-context proof status Verified; graph/iteration limits and gate-count/two-qubit-count extraction costs are explicit. The current consumer pin does not yet include the newest QProof Rx/Ry/Rz inverse and Rz-composition rules. Latest observed QOpt main CI passes in [run 47779330776](https://github.com/quosep/qopt/actions/runs/47779330776).
+**Implementation status:** QOpt now provides deterministic proposal generation from a pinned QProof catalog, explicit fingerprint-selected application, and bounded QCI equality saturation. It revalidates requested fingerprints against the exact input, rejects overlapping or metadata-destructive selections, and returns new circuit values with rewrite and per-operation provenance. The E-graph adapter admits only rewrites with both local and circuit-context proof status Verified; graph/iteration limits and gate-count/two-qubit-count extraction costs are explicit. The current consumer uses the pinned QProof catalog, including the parameterized Rz-composition descriptor; QOpt generates and tests the corresponding proof-gated candidate under finite-angle, same-target, and identical-control preconditions. This does not imply that every parameterized rotation identity is implemented. Latest observed QOpt main CI passes in [run 47779330776](https://github.com/quosep/qopt/actions/runs/47779330776).
 **Exit criteria:** The current QOpt MVP is implemented: deterministic candidate generation, fingerprint-selected application, bounded equality saturation, proof gating, and provenance. Backend runtime prediction, calibrated cost models, and hardware-aware cost estimates remain deferred.
 
 ## Phase 5 — qsim backend portfolio
@@ -221,24 +221,67 @@ A successful result on one family must not be generalized to arbitrary circuits.
 
 ## Phase 12 — QExperiment and research foundations
 
+### Implemented baseline
+
 - [x] Establish QExperiment as a dedicated cross-component repository boundary (ADR 0010).
 - [x] Define the separation between QExperiment protocol, QDB persistence, QReport presentation, and QOrchestrator job execution.
 - [x] Document paired control/treatment comparisons, repeated trials, run-order handling, correctness gates, raw observations, provenance, and statistical-claim limits.
-- [ ] Implement versioned experiment, arm, workload, environment, trial, observation, comparison, analysis, and artifact-reference models.
-- [ ] Implement deterministic local paired-trial execution with explicit warm-up, repeat, seed, and run-order policies.
-- [ ] Add QOpt rewrite-impact and QShrink reduction-impact adapters while preserving proof metadata and the exact caller-owned failure predicate.
-- [ ] Add QSim backend and QPlanner policy comparison adapters.
-- [ ] Add QDB persistence and QReport presentation adapters through versioned contracts.
-- [ ] Establish a QProof group-theoretic foundation for a declared Clifford/Pauli fragment, including generators, relations, and normal forms.
-- [ ] Derive and verify additional QOpt rewrite families from the declared algebraic fragment; state exact/global-phase assumptions.
-- [ ] Evaluate one Z3-backed constraint problem against the existing deterministic baseline.
-- [ ] Build a bounded Alloy model for one QOrchestrator or QDB lifecycle/provenance invariant.
-- [ ] Evaluate MiniZinc when a concrete QPlanner combinatorial scheduling/resource-allocation problem justifies it.
-- [ ] Develop category-theoretic compositional semantics and ZX-calculus integration after the algebraic and experiment foundations stabilize.
+- [x] Implement versioned Rust models for experiments, arms, workloads, environments, trials, observations, comparisons, analysis plans, and artifact references.
+- [x] Validate identifiers/references, paired workload-and-replicate matching, seed/environment consistency, finite metric values, correctness eligibility, warm-ups, and explicit trial exclusions.
+- [x] Implement descriptive summaries over raw observations, including count, mean, median, sample variance/standard deviation, minimum, and maximum.
+- [x] Implement paired control-minus-treatment summaries, percentage change, an approximate fixed 95% confidence interval, and paired Cohen's dz where defined.
+- [x] Implement versioned JSON import/export with a format identifier and schema version; reject unsupported protocol/document versions.
+- [x] Add the QDB result-payload adapter for storing/restoring the versioned QExperiment document through caller-owned QDB operations. QExperiment does not open database connections or manage QDB transactions.
+- [x] Integrate QProof's parameterized Rz-composition rule into QOpt candidate generation and tests, preserving the exact theorem/context references and structural preconditions.
 
-**Status:** Design documented; QExperiment repository created but currently empty. No experiment schema, solver integration, new group-theoretic theorem set, category-theoretic model, or ZX-calculus integration is claimed as implemented.
+**Verified implementation boundary:** QExperiment currently models and analyzes recorded observations; it does not execute workloads. The paired confidence interval is fixed at 95% and uses a large-sample approximation above 30 degrees of freedom. Configurable inferential statistics, hypothesis tests, randomized run-order generation, and distributed execution are not implemented. QDB persistence is available through the payload adapter and caller-owned QDB API; there is no direct QExperiment-to-QDB connection. QReport has general typed platform adapters, but a dedicated QExperiment analysis adapter is not yet complete.
 
-**Exit criteria:** QExperiment can reproduce a paired experiment from immutable inputs and recorded environment/configuration, distinguish correctness from performance, regenerate summaries from raw observations, and preserve links to QDB/QReport artifacts. Mathematical and solver milestones require explicit assumptions, versioned mappings, and tests or proofs appropriate to the evidence type.
+### Next — connect experiments to component execution
+
+- [ ] Implement a deterministic local trial runner with declared warm-up, repetition, seed derivation, randomized/balanced run order, budgets, cancellation, and deviation recording.
+- [ ] Add QOpt rewrite-impact experiment adapters that capture baseline/treatment circuits, selected candidate fingerprints, QProof SemVer/source revision, theorem references, proof statuses, and structural metrics.
+- [ ] Add QShrink reduction-impact adapters that record oracle calls, candidates, accepted/rejected reductions, elapsed time, output size, completion status, and minimization guarantee.
+- [ ] Add a paired QOpt → QShrink comparison using the same original workload and the exact same caller-owned failure predicate/configuration. Treat theorem-backed circuit equivalence and failure-predicate preservation as separate correctness gates; do not assume one implies the other.
+- [ ] Add QSim backend-comparison and QPlanner policy-comparison adapters over explicitly compatible workloads and requests.
+- [ ] Add a dedicated QReport adapter for QExperiment summaries that preserves links to raw observations, analysis methods, exclusions, and uncertainty.
+- [ ] Complete a versioned QDB persistence adapter/workflow for experiment snapshots and raw observations; retain the current caller-owned payload boundary and avoid making QExperiment a second database.
+- [ ] Connect QExperiment trial execution to QOrchestrator through a versioned job payload and result contract. Reuse its job lifecycle/retry/cancellation semantics without moving experiment or statistical semantics into QOrchestrator.
+- [ ] Qualify the production QOrchestrator codec and Rust sidecar before claiming cross-process QExperiment execution; the current Port owner and CI interoperability probe are not a live QPlanner/QSim executor bridge.
+- [ ] Add end-to-end reproducibility tests that restore an experiment from QDB, reproduce the declared workload/configuration, and regenerate the same analysis from raw observations.
+
+### Research track A — algebraic foundation for proof-guided optimization
+
+- [ ] Define the exact scalar/global-phase convention for the selected Pauli/Clifford fragment before choosing its algebraic representation.
+- [ ] Formalize the Pauli group, including generators, identity, inverses, multiplication, and relations.
+- [ ] Formalize the single-qubit Clifford group with a documented generating set (for example H and S with Pauli elements) and prove closure/inverse properties.
+- [ ] Prove the Clifford conjugation action on Pauli operators and connect it to the existing QProof matrix semantics.
+- [ ] Define a canonical representation/normal form for the declared fragment and prove normalization soundness.
+- [ ] Prove normal-form uniqueness and state precisely whether the representation is complete for the declared group/equivalence relation.
+- [ ] Generate additional QProof rewrite families from the proved algebraic structure rather than adding isolated pattern rules.
+- [ ] Integrate algebra-derived rules into QOpt's bounded E-graph with explicit exact-versus-global-phase eligibility and context proof gates.
+- [ ] Compare algebra-derived normalization against the current local rewrite catalog for proof-checking cost, search size, and extracted circuit quality.
+
+### Research track B — constraint solvers with explicit trust boundaries
+
+- [ ] Evaluate one bounded Z3 problem first, such as QOpt candidate compatibility/selection or a QPlanner constraint instance, against the existing deterministic implementation.
+- [ ] Keep Lean/QProof as the mathematical correctness authority; use Z3 for satisfiability/constraint search, and independently validate returned models/candidates before use.
+- [ ] Document the SAT/UNSAT trust boundary, model validation, solver version/configuration, timeout/unknown outcomes, and reproducibility metadata.
+- [ ] Evaluate MiniZinc only after a concrete QPlanner scheduling/resource-allocation problem and objective/constraints are specified; compare with the current deterministic policy.
+- [ ] Build a bounded Alloy model for one stabilized QOrchestrator lifecycle or QDB provenance/relationship invariant, then check its scope and counterexamples against executable tests.
+- [ ] Keep solver integrations optional and behind domain-level interfaces; do not make Z3, MiniZinc, and Alloy mandatory platform dependencies.
+
+### Research track C — compositional semantics (later)
+
+- [ ] Add category-theoretic compositional semantics as a separate abstraction layer while retaining the existing matrix semantics as the concrete model.
+- [ ] Define circuit composition, tensor/parallel composition, identity, and dagger laws for a bounded typed circuit fragment.
+- [ ] Specify a bounded ZX-calculus fragment with explicit generators, semantics, and rewrite rules.
+- [ ] Prove soundness of each ZX rewrite in the declared fragment and state any completeness result only with its exact assumptions.
+- [ ] Define and test a versioned translation between the ZX fragment and QCI; preserve unsupported constructs rather than silently approximating them.
+- [ ] Use QExperiment to measure rewrite-search cost and resulting circuit quality after the formal semantics and translation are stable.
+
+**Phase status:** The experiment model, validation, descriptive/paired analysis, versioned JSON, and QDB payload adapter are implemented. QOpt already consumes the QProof Rz-composition rule. The local experiment runner, component experiment adapters, QOpt–QShrink comparative workflow, direct QReport analysis adapter, and QOrchestrator execution bridge remain future work. Pauli/Clifford group formalization, solver integrations, category-theoretic semantics, and ZX-calculus are research work and are not claimed as implemented.
+
+**Exit criteria:** QExperiment can execute or orchestrate a paired experiment from immutable inputs and recorded environment/configuration, distinguish formal correctness from empirical failure-predicate preservation and performance, regenerate summaries from raw observations, and preserve links to QDB/QReport artifacts. Algebraic milestones require kernel-checked definitions and proofs; solver milestones require explicit assumptions and independently validated models; category/ZX milestones require a bounded semantics and tested QCI mapping.
 
 ## Phase 13 — QDB SQLite persistence
 
