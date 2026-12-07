@@ -1,6 +1,6 @@
 # quosep — Initial Platform Integration Workflow
 
-> **Status:** OpenQASM 3 file import/export is integrated into the CLI for the QCI 1.0-compatible straight-line subset; broader frontend support and cross-repository conformance remain planned.
+> **Status:** OpenQASM 3 file import/export is integrated into the CLI for the QCI SemVer 0.3.0-compatible straight-line subset; broader frontend support and cross-repository conformance remain planned.
 > **Scope:** This document specifies the first in-process workflow exposed by the `quosep` command.
 
 ## 1. Purpose
@@ -75,9 +75,9 @@ quosep passes the canonical QCI circuit, QPlanner plan, and QSim output to QRepo
 
 ## 4. OpenQASM 3 interchange boundary
 
-The CLI uses the separate `quosep/openqasm3-layer` adapter. QCI remains the canonical internal representation and has no dependency on the parser or CLI. The adapter currently supports only its documented QCI 1.0-compatible straight-line subset; it is not a full OpenQASM 3 parser or compiler.
+The CLI uses the separate `quosep/openqasm3-layer` adapter. QCI remains the canonical internal representation and has no dependency on the parser or CLI. The adapter currently supports only its documented QCI SemVer 0.3.0-compatible straight-line subset; it is not a full OpenQASM 3 parser or compiler.
 
-Supported constructs include the version declaration, `stdgates.inc`, scalar/fixed-size quantum and classical registers, the QCI gate set, positive/negative controls, constant numeric angle expressions, measurement with explicit classical destinations, reset, and barriers. Dynamic control flow, user-defined gates, symbolic/runtime parameters, timing/pulse instructions, and constructs not representable in QCI 1.0 are rejected. See the adapter README for the authoritative supported/unsupported list.
+Supported constructs include the version declaration, `stdgates.inc`, scalar/fixed-size quantum and classical registers, the QCI gate set, positive/negative controls, constant numeric angle expressions, measurement with explicit classical destinations, reset, and barriers. Dynamic control flow, user-defined gates, symbolic/runtime parameters, timing/pulse instructions, and constructs not representable in QCI SemVer 0.3.0 are rejected. See the adapter README for the authoritative supported/unsupported list.
 
 ### Export a QCI circuit
 
@@ -120,7 +120,7 @@ This fixture contains an X gate on q0, unrelated H work on q1, and a measurement
 
 This is a demonstration of the actual QShrink/QSim oracle boundary, not a report of a discovered simulator defect. The CLI does not hard-code an always-failing oracle, and it does not claim global minimality. The generated QReport includes original/reduced quantikz diagrams, oracle configuration, completion status, call counts, and the reduction trace.
 
-Arbitrary circuit input is intentionally bounded by the adapter's lossless QCI 1.0 subset. Expanding language support requires corresponding QCI semantics, explicit rejection/compatibility rules, and round-trip/conformance fixtures; it must not silently broaden parser claims.
+Arbitrary circuit input is intentionally bounded by the adapter's lossless QCI SemVer 0.3.0 subset. Expanding language support requires corresponding QCI semantics, explicit rejection/compatibility rules, and round-trip/conformance fixtures; it must not silently broaden parser claims.
 
 ## 5. Component ownership
 
