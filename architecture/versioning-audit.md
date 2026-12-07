@@ -15,8 +15,8 @@ Do not maintain independent versions for project-owned compatibility boundaries 
 | Owner / repository | Observed identifier or field | Classification | Decision |
 | --- | --- | --- | --- |
 | QProof (quosep/qproof) | Lean descriptor version fields | Project-owned proof catalog definitions | **Migrated.** Removed per-rule version fields; QProof SemVer plus source SHA identifies the catalog snapshot. |
-| QOpt (quosep/qopt) | RewriteCandidate.fingerprint_version; candidate fingerprint format revisions | QOpt-owned candidate identity encoding | **Pending.** Bind fingerprint identity to QOpt SemVer and source SHA; remove the independent fingerprint version. |
-| QShrink (quosep/qshrink) | FINGERPRINT_VERSION, SHRINK_ALGORITHM_VERSION, result algorithm_version/fingerprint_version | QShrink-owned fingerprint and algorithm behavior | **Pending.** Govern these contracts with QShrink SemVer and source SHA; remove independent version fields. |
+| QOpt (quosep/qopt) | RewriteCandidate.fingerprint_version; candidate fingerprint format revisions | QOpt-owned candidate identity encoding | **Migrated in 0.4.0.** Removed the independent field; fingerprint identity now includes QOpt SemVer and QProof SemVer. |
+| QShrink (quosep/qshrink) | FINGERPRINT_VERSION, SHRINK_ALGORITHM_VERSION, result algorithm_version/fingerprint_version | QShrink-owned fingerprint and algorithm behavior | **Migrated in 0.4.0.** Removed independent fields; result and fingerprint identity use QShrink SemVer. |
 | QShrink (quosep/qshrink) | OracleMetadata.version | Caller-owned external oracle identity/version | **Retain.** The oracle is supplied by the caller and is not owned/versioned by QShrink. |
 | QCI (quosep/qci) | IR_VERSION and serialized Circuit.ir_version | QCI-owned semantic IR contract | **Migrate.** Use QCI SemVer in serialized provenance and remove the independent IR version after updating all producers, consumers, fixtures, and adapters together. |
 | QCI (quosep/qci) | ARCHIVE_PROFILE_VERSION and archive magic/profile | QCI-owned binary archive contract | **Pending.** Govern compatibility with QCI SemVer and migration logic; retain only non-version magic needed for format detection. |
@@ -26,13 +26,13 @@ Do not maintain independent versions for project-owned compatibility boundaries 
 | QDB (quosep/qdb) | ReportRecord.schema_version; ExperimentExport.version; migration version (DatabaseHealth.schema_version) | QDB-owned persisted data contract and migration history | **Pending.** Use QDB SemVer for public persisted formats; keep ordered migration IDs as identifiers, not a separate schema version. |
 | QReport (quosep/qreport) | Report schema ID/version passed through QDB-facing output | QReport-owned report document contract | **Pending.** Govern compatibility with QReport SemVer; retain stable type IDs only as identifiers. |
 | Shor (quosep/shor) | OracleMetadata.version for the Shor order-finding oracle | Caller-owned oracle implementation/configuration version | **Retain.** It identifies the experiment oracle, not a Shor API definition version. |
-| pyquosep (quosep/pyquosep) | Python package __version__ from installed distribution metadata; forwarded QShrink metadata | Package SemVer plus forwarded component provenance | **Keep package SemVer; pending** removal of forwarded QShrink-owned duplicate version fields. |
+| pyquosep (quosep/pyquosep) | Python package __version__ from installed distribution metadata; forwarded QShrink metadata | Package SemVer plus forwarded component provenance | **Migrated in 0.3.0.** Python exposes QShrink SemVer and no longer forwards QShrink algorithm/fingerprint counters. |
 | Rust component crates (qci, qsim, qplanner, qcuda, parallel, qopt, qshrink, qreport, qdb, qexperiment, cli, openqasm3-layer, shor) | Cargo [package].version | Owning package SemVer | **Keep.** This is the authoritative version for each Rust package's public API. |
 | QOrchestrator (quosep/qorchestrator) | mix.exs project version | Owning application SemVer | **Keep.** This is QOrchestrator's package/application version, not its wire protocol version. |
 
 ## Documentation drift found
 
-QProof's Lean descriptor version fields have been removed, QProof's package version is now 0.3.0, and QOpt/QShrink have been updated to consume the SemVer-governed catalog at a pinned source revision. The QProof, QOpt, and QExperiment specifications now identify QProof SemVer and source provenance rather than per-rule versions. QOpt candidate fingerprints and QShrink algorithm/fingerprint fields remain to be migrated in source code.
+QProof's Lean descriptor version fields have been removed (QProof 0.3.0). QOpt 0.4.0 no longer exposes fingerprint-format counters and binds candidate fingerprints to QOpt SemVer plus QProof SemVer. QShrink 0.4.0 no longer exposes separate algorithm/fingerprint counters and binds circuit fingerprints to QShrink SemVer. PyQuosep 0.3.0 forwards the owning QShrink SemVer. QCI, QOrchestrator, QExperiment, QDB, and QReport migrations remain pending.
 
 ## Repository coverage
 
@@ -43,7 +43,7 @@ Implementation-bearing repositories were checked for version-bearing source/docu
 ## Migration order
 
 1. **Completed:** Remove QProof per-rule version fields, bump QProof to 0.3.0, and update QOpt/QShrink pins to the new catalog source.
-2. **In progress:** Replace QOpt fingerprint and QShrink algorithm/fingerprint versions with component SemVer and source provenance; update Python bindings and fixtures.
+2. **Completed:** QOpt/QShrink fingerprint and algorithm counters were removed in QOpt 0.4.0 and QShrink 0.4.0; pyquosep 0.3.0 exposes the owning QShrink SemVer. QShrink's regression fixture no longer has an independent format_version.
 3. Migrate QCI IR/archive identifiers, QOrchestrator wire protocol, QExperiment protocol/document fields, QDB persisted-format fields, and QReport document fields to their owning component SemVer. Preserve ordered migration IDs and external caller-owned versions.
 4. Update all consumers, fixtures, and docs in lockstep; retain exact Git commit provenance for reproducibility.
 5. Add repository-level checks that prevent new project-owned duplicate version fields.
