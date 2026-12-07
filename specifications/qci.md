@@ -1,9 +1,9 @@
 # QCI — Canonical Quantum Circuit Intermediate Representation
 
-> **Document status:** Core semantics accepted for the implemented straight-line subset; dynamic-control and metadata extensions remain proposed.  
-> **IR schema version:** `1.0` (implemented core subset)  
+> **Document status:** QCI 1.1 numeric and symbolic straight-line parameter semantics are implemented; dynamic-control and metadata extensions remain proposed.  
+> **IR schema version:** `1.1` (implemented straight-line core with symbolic parameters)  
 > **Related design:** [architecture overview](../architecture/overview.md)   
-> **Implementation status:** The Rust [`quosep/qci`](https://github.com/quosep/qci) crate provides the versioned circuit/operation model, structural validation, Clifford classification, and the optional rkyv archive profile v1. An initial QCI 1.0 Cap'n Proto schema is now maintained at [`schemas/qci.capnp`](https://github.com/quosep/qci/blob/main/schemas/qci.capnp) and compiled in QCI CI; generated Rust/BEAM bindings and cross-language conformance fixtures remain pending. QCI does not execute circuits, negotiate backend capabilities, or provide JSON compatibility. State-vector reference execution, seeded measurement/reset trajectories, backend capability declarations, and stabilizer simulation are owned by [`quosep/qsim`](https://github.com/quosep/qsim). Structured `if`, source spans, circuit metadata, symbolic parameters, and additional simulation backends are not yet implemented. The implemented straight-line core is accepted as the QCI 1.0 semantic baseline. This does not claim that every schema-level extension described below is implemented; the structured `if` operation and source metadata remain deferred from the current Rust data model.
+> **Implementation status:** The Rust [`quosep/qci`](https://github.com/quosep/qci) crate provides the versioned circuit/operation model, structural validation, Clifford classification, and the optional rkyv archive profile v2. The QCI 1.1 Cap'n Proto schema is now maintained at [`schemas/qci.capnp`](https://github.com/quosep/qci/blob/main/schemas/qci.capnp) and compiled in QCI CI; generated Rust/BEAM bindings and cross-language conformance fixtures remain pending. QCI does not execute circuits, negotiate backend capabilities, or provide JSON compatibility. State-vector reference execution, seeded measurement/reset trajectories, backend capability declarations, and stabilizer simulation are owned by [`quosep/qsim`](https://github.com/quosep/qsim). Structured `if`, source spans, circuit metadata, and additional simulation backends are not yet implemented. Typed symbolic gate parameters are implemented in QCI 1.1; execution backends must reject the `parameters.symbolic` feature until they support binding and evaluation. The structured `if` operation and source metadata remain deferred from the current Rust data model.
 
 This document specifies the language-neutral circuit representation shared by the platform's frontends, qshrink, qopt, qproof integration, and qsim backends. It is the semantic contract for all components; no component may redefine gate or operation meaning privately. It defines operation meaning, indexing, ordering, validation, measurement behavior, and interchange requirements. An implementation must not infer semantics from a gate's name alone.
 
@@ -46,7 +46,7 @@ A circuit MAY include `required_features` and `optional_features` arrays. Exampl
 - `dynamic.measurement`
 - `dynamic.reset`
 - `dynamic.classical_if`
-- `parameters.symbolic` (future)
+- `parameters.symbolic` (QCI 1.1; typed symbolic gate parameters)
 - `metadata.source_map`
 
 QCI structural validation preserves feature declarations without deciding whether an execution backend supports them. The selected backend MUST reject unsupported required features before partially executing the circuit.
@@ -176,7 +176,8 @@ The implemented Rust `GateOperation` contains:
 
 - `gate`: stable gate identifier.
 - `targets`: ordered, non-empty list of target qubit IDs.
-- `params`: typed parameter list, empty for non-parameterized gates.
+- `params`: legacy numeric-only typed parameter list, empty for non-parameterized gates.
+- `parameter_values`: canonical numeric-or-symbolic parameter list in QCI 1.1; mutually exclusive with `params`.
 - `controls`: optional ordered list of control predicates.
 - `op_id`: optional diagnostic identifier.
 
@@ -229,16 +230,19 @@ This design avoids two competing CX operand conventions in the canonical IR.
 
 ### 6.3 Parameters
 
-Schema 1.0 supports numeric angle parameters represented as finite IEEE-754 binary64 values in radians.
+QCI 1.1 supports both numeric and symbolic angle parameters. Numeric values are finite IEEE-754 binary64 radians. Symbolic values use a typed expression tree; they are not source-code strings and are not evaluated during circuit validation.
 
 - Angle parameter type identifier: `angle.f64.rad`.
-- Values MUST be finite; NaN and positive/negative infinity are invalid.
-- The value is interpreted as radians without implicit degree conversion.
-- Any future interchange encoding MUST preserve enough information to round-trip the binary64 value exactly.
+- Numeric literals and variable bindings MUST be finite; NaN and positive/negative infinity are invalid.
+- Variables declare either `scalar.f64` or `angle.f64.rad` type. A gate parameter expression MUST have type `angle.f64.rad`.
+- Addition and subtraction require equal operand types. Multiplication requires at least one scalar operand. Division requires a scalar denominator. Unary negation preserves the operand type.
+- `pi` is an angle-valued constant. Numeric angle literals are interpreted as radians without implicit degree conversion.
 - Parameter count and parameter type are determined by the gate definition.
-- Symbolic expressions and runtime parameter binding are future features and MUST NOT be approximated by strings in a numeric parameter field.
+- A circuit containing an expression MUST declare `parameters.symbolic` in `required_features`. A reader that does not support the feature MUST reject the circuit.
+- Binding is explicit and happens outside circuit validation. Resolving an expression MUST reject missing or non-finite bindings, division by zero, and non-finite results.
+- Interchange encodings MUST preserve expression-tree structure, variable names, declared types, and exact binary64 literal values.
 
-Exact symbolic constants such as (pi/2) may be added in a future parameter-expression feature. Schema 1.0 producers that evaluate them to binary64 MUST record that the parameter is numeric, not symbolic.
+The legacy `params` field remains available for numeric-only producers. New producers SHOULD use the canonical `parameter_values` field; a gate MUST NOT populate both representations.
 
 ### 6.4 Global phase
 
@@ -555,7 +559,7 @@ The QCI crate does not provide a general-purpose JSON/Serde adapter. Human-reada
 
 ### 14.2 Rust-to-Rust exchange: rkyv
 
-Rust components MUST use rkyv for structured data exchanged across Rust process boundaries, including compatible Rust remote workers. It is the selected archive format, not an optional candidate. It MUST NOT be used as a substitute for direct typed communication between components in the same process. QCI archive profile v1 is implemented behind the opt-in `archive` feature; the archive contains a magic tag and profile tag, and the reader rejects unknown profiles.
+Rust components MUST use rkyv for structured data exchanged across Rust process boundaries, including compatible Rust remote workers. It is the selected archive format, not an optional candidate. It MUST NOT be used as a substitute for direct typed communication between components in the same process. QCI archive profile v2 is implemented behind the opt-in `archive` feature; the archive contains a magic tag and profile tag, and the reader rejects unknown profiles.
 
 The rkyv archive profile MUST be explicit and versioned. It MUST define the supported rkyv format version, endianness, alignment, pointer-width assumptions, and any format-affecting feature settings. Schema evolution MUST be deliberate: incompatible archived-layout changes require a new archive compatibility version and migration or rejection behavior. Rust-native `usize`/`isize` and implicit platform-sized fields SHOULD NOT appear in long-lived or cross-machine archive contracts; use fixed-width semantic fields instead.
 
@@ -565,7 +569,7 @@ An archive buffer MUST remain alive and immovable for the full lifetime of refer
 
 Cap'n Proto is the required language-neutral serialization and interchange format whenever a QCI producer or consumer is implemented in a language other than Rust. The QCI semantic schema remains authoritative; Cap'n Proto schemas are versioned encodings of that semantic contract.
 
-Schema evolution MUST preserve compatibility deliberately. Field ordinals MUST NOT be reused, new fields SHOULD be added compatibly, and required semantic features MUST be represented so that readers can reject unsupported requirements rather than silently discard them. Rust and non-Rust implementations MUST share cross-language conformance fixtures covering operation order, target order, controls, numeric parameters, and feature declarations.
+Schema evolution MUST preserve compatibility deliberately. Field ordinals MUST NOT be reused, new fields SHOULD be added compatibly, and required semantic features MUST be represented so that readers can reject unsupported requirements rather than silently discard them. Rust and non-Rust implementations MUST share cross-language conformance fixtures covering operation order, target order, controls, numeric and symbolic parameters, and feature declarations.
 
 Cap'n Proto's representation does not by itself guarantee zero-copy access across every runtime, language binding, or ownership boundary. Implementations MUST define buffer ownership, lifetime, alignment, validation, and conversion costs at each boundary.
 
@@ -760,7 +764,7 @@ The IR is designed to support incremental implementation.
 
 ## 20. Explicitly deferred features
 
-The following are not defined by schema 1.0 and require future proposals:
+The following remain outside QCI 1.1 and require future proposals:
 
 - Arbitrary classical arithmetic and typed classical variables.
 - Loops, while loops, and general control flow.
@@ -769,7 +773,7 @@ The following are not defined by schema 1.0 and require future proposals:
 - Density-matrix input/output as a first-class circuit object.
 - Noise channels, Kraus operators, readout error, and hardware noise models.
 - General measurement bases as native operations.
-- Symbolic expressions, parameter vectors, and runtime parameter binding.
+- Parameter vectors and parameter sweeps as first-class circuit-level constructs.
 - Pulse-level instructions, durations, timing constraints, and calibration data.
 - Physical qubit mapping, routing, and device topology.
 - Arbitrary-arity custom gates and user-defined gate bodies.
@@ -780,14 +784,14 @@ These features may be added through versioned extensions. They must not be repre
 
 ## 21. Design decisions summary
 
-| Topic | Schema 1.0 decision |
+| Topic | QCI 1.1 decision |
 |---|---|
 | Qubit IDs | Zero-based, persistent logical IDs |
 | State-vector bit order | q0 is least-significant bit |
 | Multi-target order | targets[0] is least-significant local bit |
 | Initial state | All qubits in $\lvert 0\rangle$, classical bits set to 0 |
 | Operation order | Sequential array order |
-| Angles | Finite binary64 radians |
+| Angles | Finite binary64 radians or typed symbolic expressions; bindings are explicit |
 | Gate controls | Explicit control predicates; target list remains ordered |
 | Measurement | Z-basis, projective, non-destructive |
 | Measurement result | Overwrites one classical bit |
@@ -806,7 +810,7 @@ These features may be added through versioned extensions. They must not be repre
 
 The standalone [`quosep/openqasm3-layer`](https://github.com/quosep/openqasm3-layer) component is the external OpenQASM 3 adapter. It depends on QCI; QCI itself MUST NOT depend on the OpenQASM parser or frontend.
 
-The initial adapter implements a deliberately bounded, QCI 1.0-compatible straight-line subset:
+The initial adapter implements a deliberately bounded, numeric-only QCI straight-line subset:
 
 - `OPENQASM 3.0` and `include "stdgates.inc"`;
 - scalar and fixed-size `qubit` / `bit` declarations;
