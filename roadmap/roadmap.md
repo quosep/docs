@@ -213,3 +213,25 @@ A successful result on one family must not be generalized to arbitrary circuits.
 **Implementation verified:** The v0.1 single-node OTP core is implemented in `quosep/qorchestrator`. The canonical QCI schema is vendored at the pinned commit and checked against upstream in CI. Rust Cap'n Proto bindings are generated and compiled from the QCI and job schemas, with round-trip coverage for result queries and every result payload variant, including complex amplitudes, measurement metadata, classical-register bit ordering, shot order, and external artifact integrity metadata. Schema compilation, Rust code generation and round-trip tests, formatting, and all 8 Elixir tests are CI-gated, including a fault-injection test that kills the Scheduler and verifies both the Task.Supervisor restart and persisted-job recovery. The expanded Rust protocol tests and all eight Elixir tests passed in [QOrchestrator CI run #63](https://github.com/quosep/qorchestrator/actions/runs/47496427264); the separate BEAM generation and bidirectional fixture probe passed in [run #75](https://github.com/quosep/qorchestrator/actions/runs/47497670249). The ecapnp-based BEAM binding probe, bidirectional queryResult fixtures, and Rust-to-BEAM nested state-vector result decoding pass in [QOrchestrator CI run #80](https://github.com/quosep/qorchestrator/actions/runs/47497926266). This is not a production dependency decision and still covers only one request union arm and one result payload variant. Full BEAM schema conformance, malformed-message/resource-limit tests, supervised runtime transport, and the QPlanner/QSim adapter remain pending. Cross-language execution and multi-node availability remain unimplemented.
 
 **Exit criteria:** The local scheduler reliably bounds concurrency and recovers interrupted local work under tested process failures. Cross-language integration is complete only when Cap'n Proto conformance tests and QPlanner/QSim adapter tests pass. Distributed execution is complete only when multi-node ownership, duplicate suppression, failure, cancellation, and storage recovery tests pass.
+
+
+## Phase 12 — QExperiment and research foundations
+
+- [x] Establish QExperiment as a dedicated cross-component repository boundary (ADR 0010).
+- [x] Define the separation between QExperiment protocol, QDB persistence, QReport presentation, and QOrchestrator job execution.
+- [x] Document paired control/treatment comparisons, repeated trials, run-order handling, correctness gates, raw observations, provenance, and statistical-claim limits.
+- [ ] Implement versioned experiment, arm, workload, environment, trial, observation, comparison, analysis, and artifact-reference models.
+- [ ] Implement deterministic local paired-trial execution with explicit warm-up, repeat, seed, and run-order policies.
+- [ ] Add QOpt rewrite-impact and QShrink reduction-impact adapters while preserving proof metadata and the exact caller-owned failure predicate.
+- [ ] Add QSim backend and QPlanner policy comparison adapters.
+- [ ] Add QDB persistence and QReport presentation adapters through versioned contracts.
+- [ ] Establish a QProof group-theoretic foundation for a declared Clifford/Pauli fragment, including generators, relations, and normal forms.
+- [ ] Derive and verify additional QOpt rewrite families from the declared algebraic fragment; state exact/global-phase assumptions.
+- [ ] Evaluate one Z3-backed constraint problem against the existing deterministic baseline.
+- [ ] Build a bounded Alloy model for one QOrchestrator or QDB lifecycle/provenance invariant.
+- [ ] Evaluate MiniZinc when a concrete QPlanner combinatorial scheduling/resource-allocation problem justifies it.
+- [ ] Develop category-theoretic compositional semantics and ZX-calculus integration after the algebraic and experiment foundations stabilize.
+
+**Status:** Design documented; QExperiment repository created but currently empty. No experiment schema, solver integration, new group-theoretic theorem set, category-theoretic model, or ZX-calculus integration is claimed as implemented.
+
+**Exit criteria:** QExperiment can reproduce a paired experiment from immutable inputs and recorded environment/configuration, distinguish correctness from performance, regenerate summaries from raw observations, and preserve links to QDB/QReport artifacts. Mathematical and solver milestones require explicit assumptions, versioned mappings, and tests or proofs appropriate to the evidence type.
