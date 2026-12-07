@@ -1,5 +1,6 @@
 # QDB — Persistence Specification
 
+ > **QDB SemVer:** `0.2.0` (component SemVer governs public exports and persistence contracts).
 > **Status:** The public asynchronous Rust API is implemented on SQLite. PostgreSQL schema migrations and an internal connection/migration bootstrap exist, but PostgreSQL is not a supported selectable backend: the public `Database` facade remains SQLite-only and PostgreSQL domain operations/facade dispatch are not implemented.
 > **Implementation:** [quosep/qdb](https://github.com/quosep/qdb)
 > **Backend migration contract:** [qdb/docs/backend-contract.md](https://github.com/quosep/qdb/blob/main/docs/backend-contract.md)
@@ -20,7 +21,7 @@ The public API currently distinguishes:
 | Run | Experiment ID, lifecycle status, configuration, start/completion timestamps |
 | Event | Run ID, ordered sequence, event type, JSON payload, occurrence timestamp |
 | Result | Run ID, name, JSON payload, creation timestamp |
-| Report | Run ID, schema ID/producer component SemVer, format, serialized document, creation timestamp |
+| Report | Run ID, stable schema ID, producer component SemVer, format, serialized document, creation timestamp |
 | Artifact | Run ID, name, media type, optional checksum, byte length, binary payload |
 
 Runs transition from running to completed, failed, or cancelled. Events, results, reports, and artifacts are retained as separate append-oriented records. Completing a run and appending its lifecycle event are one transaction.
@@ -52,6 +53,8 @@ The repository also contains:
 - CI migration tests against PostgreSQL 16, including fresh-install and legacy-schema upgrade paths.
 
 These are bootstrap and migration-validation capabilities only. The adapter is not exposed through `DatabaseConfig`, does not implement the public CRUD/snapshot/export/import contract, and is not selected by the public facade. PostgreSQL must therefore be described as planned/in progress, not as a supported backend.
+
+The SQLite and PostgreSQL migration histories preserve ordered migration IDs. The 0003 migration converts legacy numeric report schema versions into the explicit sentinel `0.0.0+legacy-schema.N`, which means the original producer SemVer was not recorded; it does not claim that the producer was actually at that version.
 
 The accepted backend contract is documented in [qdb/docs/backend-contract.md](https://github.com/quosep/qdb/blob/main/docs/backend-contract.md). A backend-neutral asynchronous contract should be introduced only when both concrete backends can implement the complete domain API. SQLite-specific maintenance operations must remain explicitly backend-specific rather than being misrepresented as portable database operations.
 
