@@ -7,11 +7,14 @@ This repository is the documentation source of truth for the Quosep Quantum Deve
 - [Platform direction](vision/platform-direction.md) — product scope, goals, constraints, component responsibilities, and development order.
 - [Architecture overview](architecture/overview.md) — system boundaries and component relationships.
 - [QCI specification](specifications/qci.md) — shared quantum-circuit representation and semantics.
+- [QExperiment specification](specifications/qexperiment.md) — reproducible control/treatment experiments, trial records, correctness gates, analysis, and provenance.
+- [Mathematical and experimental foundations](architecture/mathematical-and-experimental-foundations.md) — group theory, category theory/ZX-calculus, Z3, MiniZinc, Alloy, and evidence boundaries.
 - [QShrink design](specifications/qshrink.md) — failure-oracle contract, reduction operators, and minimization guarantees.
 - [QSim design](specifications/qsim.md) — simulation backends, execution contracts, capabilities, and diagnostics.
 - [QPlanner design](specifications/qplanner.md) — circuit analysis, backend selection, plan explanations, and selection policy.
 - [QOrchestrator design](specifications/qorchestrator.md) — job lifecycle, bounded scheduling, retries, cancellation, supervision, and distributed evolution.
 - [Roadmap](roadmap/roadmap.md) — proposed phases and exit criteria.
+- [ADR 0010](decisions/0010-qexperiment-and-research-evidence.md) — dedicated QExperiment ownership and platform-wide research evidence boundaries.
 - [ADR 0001](decisions/0001-serialization-and-distributed-execution.md) — accepted rkyv, Cap'n Proto, and RDMA architecture decisions.
 - [Archived backend draft](archive/backends-draft-0.1.md) — historical draft retained for reference; not normative.
 
