@@ -75,7 +75,9 @@ Backend-specific physical types may differ. Normalize values into the existing p
 
 ## 6. Validation and current CI note
 
-The repository has a shared backend-contract test suite for public domain behavior and separate PostgreSQL migration tests. The first post-documentation run exposed a rustfmt difference in `src/backend/postgres.rs`; it was corrected in commit `6f5357bbdfce503998d74a281d1b8e943eab4335`. The next run passed formatting but exposed two compile errors in the internal PostgreSQL bootstrap; those were corrected in commit `3650c7beede75e92c837b10a11a844a24d1ef27e`. These failures occurred in the internal bootstrap, not in the public SQLite domain API. The corrected bootstrap passed formatting, the full test suite, and Clippy in [QDB CI run 47780258012](https://github.com/quosep/qdb/actions/runs/47780258012). This verifies the internal connection/migration bootstrap and current SQLite behavior; it does not make PostgreSQL a supported public backend.
+QDB 0.2.0 replaces the independent report schema counter with a producer component SemVer, replaces the export-format counter with `qdb_version`, and exposes the latest immutable migration identifier instead of a database schema-version counter. Migration 0003 converts legacy numeric report versions into the sentinel `0.0.0+legacy-schema.N`; this explicitly records that the original producer SemVer was unavailable.
+
+The migration and API changes passed [QDB CI run 47942030299](https://github.com/quosep/qdb/actions/runs/47942030299), including Rust formatting, the test suite, Clippy, SQLite migrations, and PostgreSQL migration tests. PostgreSQL remains an internal migration/bootstrap path, not a supported selectable backend.
 
 ## 7. Explicit non-goals
 
