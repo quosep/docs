@@ -46,9 +46,9 @@ Only exact operator equality is accepted for the initial rule set. Global-phase 
 
 The initial Rust implementation is in `quosep/qopt`. It validates the complete QCI circuit before scanning. The scanner considers adjacent operation-list entries only, emits candidates in left-to-right order, and never mutates the input.
 
-The shared QProof catalog crate is pinned to QProof source commit `3ec839aac53214cc8e818aa6cec03d0d3b8f782a`. Each candidate carries the catalog revision, stable rule ID/version, local theorem reference, selected uncontrolled or controlled circuit-context theorem reference, original source indices, optional source operation IDs, and a replacement sequence with no invented operation IDs. Single-qubit candidate fingerprints use format v3. Controlled-SWAP cancellation fingerprints use format v4. Both are SHA-256 over the full ordered QCI circuit representation plus catalog revision, rule ID/version, theorem references, preconditions, and source indices; the single-qubit v3 payload also includes equivalence kind.
+The shared QProof catalog crate is pinned to QProof source commit `3ec839aac53214cc8e818aa6cec03d0d3b8f782a`. Each candidate carries the QProof SemVer and pinned source revision, stable rule ID, local theorem reference, selected uncontrolled or controlled circuit-context theorem reference, original source indices, optional source operation IDs, and a replacement sequence with no invented operation IDs. Single-qubit candidate fingerprints use format v3. Controlled-SWAP cancellation fingerprints use format v4. Both are SHA-256 over the full ordered QCI circuit representation plus QProof SemVer, rule ID, theorem references, preconditions, and source indices; the single-qubit v3 payload also includes equivalence kind.
 
-Missing rules, version mismatches, missing theorem references, and non-exact equivalence descriptors are rejected explicitly. The implementation does not accept a candidate based only on a gate-name match. Only the built-in catalog pinned to the audited QProof revision is trusted as local proof evidence; caller-supplied catalogs are marked Unverified even if they copy the same rule IDs and theorem-reference strings.
+Missing rules, incompatible QProof versions, missing theorem references, and non-exact equivalence descriptors are rejected explicitly. The implementation does not accept a candidate based only on a gate-name match. Only the built-in catalog pinned to the audited QProof revision is trusted as local proof evidence; caller-supplied catalogs are marked Unverified even if they copy the same rule IDs and theorem-reference strings.
 
 ## 3. Initial rule set
 
@@ -74,7 +74,7 @@ QOpt v1 applicability is intentionally narrow:
 - both operations have identical ordered control predicates (which may be empty, positive, or negative);
 - neither operation has parameters;
 - both source operations pass QCI validation;
-- the exact rule ID/version is present in the supplied proof catalog.
+- the exact stable rule ID is present in the supplied proof catalog.
 
 The context-proof eligibility check is a separate whole-circuit scan. For both single-qubit and controlled-SWAP rules, it requires a valid unitary-only QCI circuit; arbitrary gate kinds, target counts, and valid gate parameters may occur in the surrounding context. It does not widen local candidate matching and does not infer support from only the two rewritten operations.
 
@@ -133,7 +133,7 @@ The public API should expose:
 - OptimizationRequest with strategy and proof-catalog selection;
 - candidate-generation results with rule identity, theorem references, source indices/IDs, replacement sequence, proof statuses, and fingerprints;
 - QCI E-graph results with the extracted circuit, extraction cost, saturation report, accepted rewrite records, and per-output-operation provenance;
-- structured rejection reasons for unsupported patterns, absent rules, rule-version mismatch, missing theorem references, and unavailable circuit-context proofs.
+- structured rejection reasons for unsupported patterns, absent rules, incompatible QProof component version, missing theorem references, and unavailable circuit-context proofs.
 
 A missing or stale proof-catalog entry is a rejection, not a warning that permits application. Unknown future QCI operations/features must be preserved and must prevent unsafe pattern matching where their semantics could matter.
 
