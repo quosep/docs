@@ -1,6 +1,6 @@
 # QExperiment — Reproducible Quantum Experiments
 
-> **Status:** The initial Rust model, descriptive-analysis foundation, and paired control-minus-treatment summaries are implemented in [quosep/qexperiment](https://github.com/quosep/qexperiment). This document remains the protocol design; implemented scope and deferred work are tracked in the repository README. Execution, persistence, serialization, adapters, and inferential statistics are not yet implemented.
+> **Status:** The initial Rust model, descriptive-analysis foundation, paired control-minus-treatment summaries, and versioned JSON import/export are implemented in [quosep/qexperiment](https://github.com/quosep/qexperiment). The JSON envelope carries a format identifier and schema version; import validates the envelope and contained experiment. Execution, durable persistence, adapters, and broader inferential statistics remain future work.
 
 ## 1. Purpose
 
@@ -27,7 +27,7 @@ QExperiment may invoke component APIs through adapters, but must not duplicate t
 
 ## 3. Conceptual data model
 
-Exact Rust types and serialization are implementation decisions. The protocol should distinguish:
+The protocol should distinguish:
 
 | Record | Responsibility |
 |---|---|
@@ -132,13 +132,13 @@ QExperiment defines the comparison and its interpretation. Component repositorie
 ## 9. Implementation order
 
 1. Define versioned Rust models for experiments, arms, workloads, environments, trials, observations, and artifact references.
-2. Add deterministic serialization and stable identifiers without creating another QCI representation.
+2. Maintain deterministic versioned JSON serialization and stable identifiers without creating another QCI representation.
 3. Implement a local paired-trial runner with explicit warm-up, repeat, order, and seed policies.
 4. Preserve correctness outcomes, including unsupported and inconclusive states.
 5. Add descriptive analysis over raw observations.
 6. Add QDB persistence and QReport adapters through versioned contracts.
 7. Implement QOpt and QShrink adapters first, then QSim and QPlanner.
-8. Add confidence intervals/effect sizes with documented assumptions and tests.
+8. Extend confidence intervals/effect sizes with configurable levels, documented assumptions, and tests (the current paired summary exposes an approximate fixed 95% interval and paired Cohen's dz).
 9. Add multi-arm and external-process execution after the local protocol stabilizes.
 
 The first release should prioritize trustworthy provenance and correct comparison semantics over a large statistical API or distributed execution.
