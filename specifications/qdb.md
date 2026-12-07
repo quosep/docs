@@ -1,6 +1,6 @@
 # QDB — Persistence Specification
 
- > **QDB SemVer:** `0.2.0` (component SemVer governs public exports and persistence contracts).
+> **QDB SemVer:** `0.2.0` (component SemVer governs public exports and persistence contracts).
 > **Status:** The public asynchronous Rust API is implemented on SQLite. PostgreSQL schema migrations and an internal connection/migration bootstrap exist, but PostgreSQL is not a supported selectable backend: the public `Database` facade remains SQLite-only and PostgreSQL domain operations/facade dispatch are not implemented.
 > **Implementation:** [quosep/qdb](https://github.com/quosep/qdb)
 > **Backend migration contract:** [qdb/docs/backend-contract.md](https://github.com/quosep/qdb/blob/main/docs/backend-contract.md)
