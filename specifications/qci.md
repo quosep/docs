@@ -224,13 +224,13 @@ Two-qubit gates use local basis order $\lvert 00\rangle, \lvert 01\rangle, \lver
 - `CZ`: applies a phase of $-1$ only to $\lvert 11\rangle$.
 - `SWAP`: exchanges the two target qubits.
 
-**Canonical QCI 0.3.0 contract gate set:** `I, X, Y, Z, H, S, Sdg, T, Tdg, RX, RY, RZ, CZ, SWAP`, plus controlled versions of supported one-qubit gates using the `controls` field. CX is represented as controlled-X. A serialized `CX` alias MAY be accepted by a frontend but MUST normalize to controlled-X.
+**Canonical QCI 0.4.0 contract gate set:** `I, X, Y, Z, H, S, Sdg, T, Tdg, RX, RY, RZ, CZ, SWAP`, plus controlled versions of supported one-qubit gates using the `controls` field. CX is represented as controlled-X. A serialized `CX` alias MAY be accepted by a frontend but MUST normalize to controlled-X.
 
 This design avoids two competing CX operand conventions in the canonical IR.
 
 ### 6.3 Parameters
 
-QCI 0.3.0 supports both numeric and symbolic angle parameters. Numeric values are finite IEEE-754 binary64 radians. Symbolic values use a typed expression tree; they are not source-code strings and are not evaluated during circuit validation.
+QCI 0.4.0 retains the numeric and symbolic angle-parameter model introduced in QCI 0.3.0. Numeric values are finite IEEE-754 binary64 radians. Symbolic values use a typed expression tree; they are not source-code strings and are not evaluated during circuit validation.
 
 - Angle parameter type identifier: `angle.f64.rad`.
 - Numeric literals and variable bindings MUST be finite; NaN and positive/negative infinity are invalid.
@@ -246,7 +246,7 @@ The legacy `params` field remains available for numeric-only producers. New prod
 
 ### 6.4 Global phase
 
-There is no standalone global-phase operation in QCI 0.3.0 contract. A global phase does not change measurement probabilities for an isolated state, but it can matter when a circuit is embedded into a controlled context or when comparing operators compositionally.
+There is no standalone global-phase operation in the QCI 0.4.0 contract. A global phase does not change measurement probabilities for an isolated state, but it can matter when a circuit is embedded into a controlled context or when comparing operators compositionally.
 
 An optimizer MUST distinguish:
 - exact operator equality;
@@ -266,7 +266,7 @@ A measurement operation contains:
 
 Source locations/provenance are deferred; the current Rust model has no `source` field.
 
-QCI 0.3.0 contract measurement is in the computational (Z) basis only. General-basis measurement must be represented by an explicitly defined basis-change sequence followed by Z measurement, or added as a future operation with its own semantics.
+QCI 0.4.0 contract measurement is in the computational (Z) basis only. General-basis measurement must be represented by an explicitly defined basis-change sequence followed by Z measurement, or added as a future operation with its own semantics.
 
 ### 7.2 Born rule and state update
 
@@ -439,7 +439,7 @@ Operation =
       op_id: Optional<OperationId>,
       condition: ClassicalExpression,
       then_block: BlockId,
-      else_block: Optional<BlockId]
+      else_block: Optional<BlockId>
     }
 
 Control {
@@ -464,7 +464,7 @@ ClassicalExpression =
   | Xor { left: ClassicalExpression, right: ClassicalExpression }
 ```
 
-The schema above is intentionally restrictive. An empty `else_operations` list means no else branch. A `SliceEquals` list is interpreted with its first element as the least-significant bit; it must be non-empty, duplicate bit IDs are invalid, and the comparison value must fit the slice width.
+The schema above is intentionally restrictive. An absent `else_block` means no else branch. A `SliceEquals` list is interpreted with its first element as the least-significant bit; it must be non-empty, duplicate bit IDs are invalid, and the comparison value must fit the slice width.
 
 ### 11.1 Metadata
 
