@@ -355,9 +355,11 @@ Conditions read the classical store at the point where the IfElse operation is r
 
 An IfElse operation contains:
 - `condition`: a classical boolean expression;
-- `then_operations`: ordered nested operations executed when the condition is true;
-- `else_operations`: ordered nested operations executed when the condition is false (an empty list means no operation);
+- `then_block`: an index into the circuit-owned operation-block arena;
+- `else_block`: an optional index into the same arena; absence means no else operations;
 - optional `op_id`.
+
+Each operation block contains an ordered list of ordinary QCI operations. A block may contain another IfElse operation that references additional blocks, allowing nested control flow without recursive in-memory operation objects. Every block MUST be referenced exactly once from the circuit entry; shared, cyclic, invalid, and unreachable blocks are rejected.
 
 Exactly one branch executes. Both branches MUST be structurally validated, including operation IDs, qubit/classical indices, gate parameters, and nested conditions. Operation IDs MUST be unique across the complete circuit, including both mutually exclusive branches. Nested IfElse operations are supported up to a maximum validation nesting depth of 64.
 
@@ -365,7 +367,7 @@ QCI 0.4.0 does not define loops, unbounded recursion, dynamic qubit allocation, 
 
 ### 9.5 Stable operation indices
 
-For diagnostics, QSim assigns each operation a static preorder index. The IfElse operation itself occupies one index, followed by all then-branch operations and then all else-branch operations. This indexing includes unselected branches, so an operation's index does not change with a shot's measurement outcomes. Measurement results report the static index of the corresponding Measure operation.
+For diagnostics, QSim assigns each operation a static preorder index. The IfElse operation itself occupies one index, followed by all operations in its then block and then all operations in its else block (when present). This indexing includes unselected branches, so an operation's index does not change with a shot's measurement outcomes. Measurement results report the static index of the corresponding Measure operation.
 
 ### 9.4 Classical dependencies
 
@@ -406,6 +408,8 @@ Circuit {
   metadata: Optional<CircuitMetadata>
 }
 
+Circuit also contains `blocks: [OperationBlock]`.
+
 Operation =
     Gate {
       op_id: Optional<OperationId>,
@@ -434,13 +438,17 @@ Operation =
   | IfElse {
       op_id: Optional<OperationId>,
       condition: ClassicalExpression,
-      then_operations: [Operation],
-      else_operations: [Operation]
+      then_block: BlockId,
+      else_block: Optional<BlockId]
     }
 
 Control {
   qubit: QubitId,
   required_value: Bool
+}
+
+OperationBlock {
+  operations: [Operation]
 }
 
 TypedParameter =
@@ -479,7 +487,8 @@ A circuit is valid only if all applicable checks pass.
 - Non-negative counts within implementation limits.
 - Every operation is a recognized operation variant.
 - The current Rust QCI validator preserves required/optional feature declarations but does not decide backend support. QSim request preflight MUST reject unsupported required features before execution.
-- Every present `op_id` is unique across the complete circuit, including nested and mutually exclusive branches.
+- Every present `op_id` is unique across the complete circuit, including all operation blocks and mutually exclusive branches.
+- Every referenced block index is valid; each block is referenced exactly once, the block-reference graph is acyclic, and every block is reachable from the circuit entry.
 - Source-span validation applies only if/when the deferred source-metadata extension is implemented.
 
 ### 12.2 Gate checks
