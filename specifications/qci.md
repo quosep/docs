@@ -81,7 +81,7 @@ $$
 
 Classical bits are initialized to zero. This deterministic initialization is a Quosep IR rule. A frontend that imports a source language with different initialization semantics MUST insert explicit initialization/reset operations or reject the source program; it MUST NOT silently assume equivalence.
 
-A future extension may add explicit initial states, density matrices, or state preparation. Those are not part of QCI 0.3.0 contract.
+A future extension may add explicit initial states, density matrices, or state preparation. Those are not part of QCI 0.4.0 contract.
 
 ### 3.2 Quantum state and operation meaning
 
@@ -158,15 +158,15 @@ A barrier MAY list a subset of qubits; an empty list means all declared qubits. 
 
 ### 5.4 Initial schema operation kinds
 
-QCI 0.3.0 contract defines these operation kinds:
+QCI 0.4.0 contract defines these operation kinds:
 
 - `gate`
 - `measure`
 - `reset`
 - `barrier`
-- `if` (dynamic feature; see Section 9)
+- `ifElse` (dynamic feature; see Section 9)
 
-Classical arithmetic, loops, arbitrary subroutines, allocation/deallocation, timing, and pulse instructions are outside QCI 0.3.0 contract.
+Classical arithmetic, loops, arbitrary subroutines, allocation/deallocation, timing, and pulse instructions are outside QCI 0.4.0 contract.
 
 ## 6. Gate operations
 
@@ -336,7 +336,7 @@ Reset is non-unitary. It MUST NOT be treated as a Pauli gate or removed merely b
 
 ### 9.1 Scope
 
-QCI 0.4.0 implements structured classical control as the required feature `dynamic.classical_if`. It is represented by the `Operation::IfElse` variant with a boolean condition and ordered then/else operation lists. A circuit containing this operation MUST declare `dynamic.classical_if`.
+QCI 0.4.0 implements structured classical control as the required feature `dynamic.classical_if`. It is represented by the `Operation::IfElse` variant with a boolean condition and ordered then/else operation lists. A circuit containing this operation MUST declare `dynamic.classical_if`. Measurement operations within a selected branch update the same circuit-wide classical register.
 
 ### 9.2 Condition model
 
@@ -362,6 +362,10 @@ An IfElse operation contains:
 Exactly one branch executes. Both branches MUST be structurally validated, including operation IDs, qubit/classical indices, gate parameters, and nested conditions. Operation IDs MUST be unique across the complete circuit, including both mutually exclusive branches. Nested IfElse operations are supported up to a maximum validation nesting depth of 64.
 
 QCI 0.4.0 does not define loops, unbounded recursion, dynamic qubit allocation, or general classical arithmetic.
+
+### 9.5 Stable operation indices
+
+For diagnostics, QSim assigns each operation a static preorder index. The IfElse operation itself occupies one index, followed by all then-branch operations and then all else-branch operations. This indexing includes unselected branches, so an operation's index does not change with a shot's measurement outcomes. Measurement results report the static index of the corresponding Measure operation.
 
 ### 9.4 Classical dependencies
 
@@ -389,7 +393,7 @@ Optimizers SHOULD preserve a many-to-many provenance map from output operations 
 
 ## 11. Proposed language-neutral data model
 
-The following is a proposed conceptual schema. It illustrates possible field names and types; it does not define a JSON wire format or claim that every field/variant exists in the current Rust core. In particular, `metadata`, `source`, and `If` are not represented by the implemented Rust `Circuit`/`Operation` types.
+The following conceptual schema summarizes the implemented Rust `Circuit`/`Operation` model and its language-neutral semantics. It does not define a JSON wire format. Circuit metadata and source spans remain deferred.
 
 ```text
 Circuit {
@@ -452,7 +456,7 @@ ClassicalExpression =
   | Xor { left: ClassicalExpression, right: ClassicalExpression }
 ```
 
-The schema above is intentionally restrictive. Empty `else_ops` means no else branch. A `SliceEquals` list is interpreted with its first element as the least-significant bit; it must be non-empty, duplicate bit IDs are invalid, and the comparison value must fit the slice width.
+The schema above is intentionally restrictive. An empty `else_operations` list means no else branch. A `SliceEquals` list is interpreted with its first element as the least-significant bit; it must be non-empty, duplicate bit IDs are invalid, and the comparison value must fit the slice width.
 
 ### 11.1 Metadata
 
@@ -499,8 +503,8 @@ A circuit is valid only if all applicable checks pass.
 
 - Every referenced classical bit is in range.
 - `SliceEquals` has at least one bit, no duplicates, and a value that fits the slice width.
-- `And` and `Or` contain at least one term.
-- `Not` contains exactly one term.
+- `And`, `Or`, and `Xor` each contain exactly two operands.
+- `Not` contains exactly one operand.
 - Nested IfElse depth does not exceed the QCI validator limit of 64.
 
 ### 12.5 Resource limits
@@ -733,7 +737,7 @@ The IR is designed to support incremental implementation.
 - Implement range, arity, uniqueness, and parameter validation.
 - Implement gate definitions and bit-order conformance tests.
 
-**Exit criteria:** Rust can construct a straight-line circuit and validate its IR structure. Execution is validated separately in QSim.
+**Exit criteria:** Rust can construct and validate straight-line and structured classical-control circuits. Execution is validated separately in QSim.
 
 ### IR-1: Measurements and reset
 
