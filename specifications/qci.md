@@ -1,9 +1,9 @@
 # QCI — Canonical Quantum Circuit Intermediate Representation
 
-> **Document status:** QCI 0.3.0 numeric and symbolic straight-line parameter semantics are implemented; dynamic-control and metadata extensions remain proposed.  
-> **QCI SemVer:** `0.3.0` (implemented straight-line core with symbolic parameters)  
+> **Document status:** QCI 0.4.0 adds structured classical if/else control to the implemented numeric and symbolic circuit model; source metadata and general loops remain deferred.  
+> **QCI SemVer:** `0.4.0` (implemented symbolic parameters and structured classical control)  
 > **Related design:** [architecture overview](../architecture/overview.md)   
-> **Implementation status:** The Rust [`quosep/qci`](https://github.com/quosep/qci) crate provides the QCI-SemVer-identified circuit/operation model, structural validation, Clifford classification, and the optional rkyv archive encoding governed by QCI SemVer. The QCI 0.3.0 Cap'n Proto schema is now maintained at [`schemas/qci.capnp`](https://github.com/quosep/qci/blob/main/schemas/qci.capnp) and compiled in QCI CI; generated Rust/BEAM bindings and cross-language conformance fixtures remain pending. QCI does not execute circuits, negotiate backend capabilities, or provide JSON compatibility. State-vector reference execution, seeded measurement/reset trajectories, backend capability declarations, and stabilizer simulation are owned by [`quosep/qsim`](https://github.com/quosep/qsim). Structured `if`, source spans, circuit metadata, and additional simulation backends are not yet implemented. Typed symbolic gate parameters are implemented in QCI 0.3.0; execution backends must reject the `parameters.symbolic` feature until they support binding and evaluation. The structured `if` operation and source metadata remain deferred from the current Rust data model.
+> **Implementation status:** The Rust [`quosep/qci`](https://github.com/quosep/qci) crate provides the QCI-SemVer-identified circuit/operation model, structural validation, Clifford classification, and the optional rkyv archive encoding governed by QCI SemVer. The QCI 0.4.0 Cap'n Proto schema is now maintained at [`schemas/qci.capnp`](https://github.com/quosep/qci/blob/main/schemas/qci.capnp) and compiled in QCI CI; generated Rust/BEAM bindings and cross-language conformance fixtures remain pending. QCI does not execute circuits, negotiate backend capabilities, or provide JSON compatibility. State-vector reference execution, seeded measurement/reset trajectories, backend capability declarations, and stabilizer simulation are owned by [`quosep/qsim`](https://github.com/quosep/qsim). Structured classical `if / else` and typed boolean conditions are implemented in QCI 0.4.0. Source spans, circuit metadata, general classical arithmetic, and loops remain deferred. Execution backends must reject required features they do not support before execution.
 
 This document specifies the language-neutral circuit representation shared by the platform's frontends, qshrink, qopt, qproof integration, and qsim backends. It is the semantic contract for all components; no component may redefine gate or operation meaning privately. It defines operation meaning, indexing, ordering, validation, measurement behavior, and interchange requirements. An implementation must not infer semantics from a gate's name alone.
 
@@ -336,33 +336,37 @@ Reset is non-unitary. It MUST NOT be treated as a Pauli gate or removed merely b
 
 ### 9.1 Scope
 
-Dynamic control is reserved as an optional schema-level feature named `dynamic.classical_if`, but it is **not part of the implemented QCI 0.3.0 Rust core**. The current `Operation` enum contains only `Gate`, `Measure`, `Reset`, and `Barrier`; it has no structured `if` variant or condition-expression model. Producers MUST NOT encode dynamic control by inventing ad hoc operations or metadata. A consumer of the current Rust core MUST reject such input rather than silently dropping or partially interpreting it. A future implementation requires a separately reviewed extension and conformance tests.
+QCI 0.4.0 implements structured classical control as the required feature `dynamic.classical_if`. It is represented by the `Operation::IfElse` variant with a boolean condition and ordered then/else operation lists. A circuit containing this operation MUST declare `dynamic.classical_if`.
 
 ### 9.2 Condition model
 
-The initial condition language supports:
-- equality of one classical bit to 0 or 1;
-- equality of a little-endian classical bit slice to a non-negative integer that fits the slice width;
-- conjunction (`and`) and disjunction (`or`) of conditions;
-- negation (`not`).
+A classical condition is a typed boolean expression over the current classical register. The implemented expression operations are:
+- boolean literal;
+- read one classical bit;
+- equality of a little-endian classical bit slice to a non-negative UInt64 value;
+- negation (`not`);
+- conjunction (`and`), disjunction (`or`), and exclusive-or (`xor`).
 
-Conditions read the classical store at the point where the `if` operation is reached. A condition cannot read a future measurement result.
+The first bit in a slice is its least-significant bit. A slice MUST contain at least one bit, MUST NOT contain duplicate bit IDs, and MUST reference only declared classical bits. Its comparison value MUST fit the slice width. For slices wider than 64 bits, bits above bit 63 in the comparison value are implicitly zero.
 
-### 9.3 If operation
+Conditions read the classical store at the point where the IfElse operation is reached. A condition cannot read a future measurement result. Boolean expressions have no side effects.
 
-An `if` operation contains:
-- `condition`: a condition expression;
-- `then_ops`: ordered nested operations;
-- optional `else_ops`: ordered nested operations;
-- optional diagnostic metadata.
+### 9.3 IfElse operation
 
-Only the selected branch executes. Both branches are validated even if one is unreachable for the current initial state. Nested dynamic control is permitted only if the backend advertises support for the required nesting depth.
+An IfElse operation contains:
+- `condition`: a classical boolean expression;
+- `then_operations`: ordered nested operations executed when the condition is true;
+- `else_operations`: ordered nested operations executed when the condition is false (an empty list means no operation);
+- optional `op_id`.
 
-QCI 0.3.0 contract does not define loops, unbounded recursion, dynamic qubit allocation, or general classical arithmetic.
+Exactly one branch executes. Both branches MUST be structurally validated, including operation IDs, qubit/classical indices, gate parameters, and nested conditions. Operation IDs MUST be unique across the complete circuit, including both mutually exclusive branches. Nested IfElse operations are supported up to a maximum validation nesting depth of 64.
+
+QCI 0.4.0 does not define loops, unbounded recursion, dynamic qubit allocation, or general classical arithmetic.
 
 ### 9.4 Classical dependencies
 
-A compiler MUST preserve measurement-write to condition-read dependencies. It MUST NOT move an operation across a condition or measurement if doing so changes which classical value is read or which branch executes.
+A compiler MUST preserve measurement-write to condition-read dependencies. It MUST NOT move an operation across a condition or measurement if doing so changes which classical value is read or which branch executes. A measurement overwrites its target bit before subsequent operations are evaluated.
+
 
 ## 10. Barriers and deferred source annotations
 
@@ -423,12 +427,11 @@ Operation =
       qubits: [QubitId],
       source: Optional<SourceSpan>
     }
-  | If {
+  | IfElse {
       op_id: Optional<OperationId>,
-      condition: Condition,
-      then_ops: [Operation],
-      else_ops: [Operation],
-      source: Optional<SourceSpan>
+      condition: ClassicalExpression,
+      then_operations: [Operation],
+      else_operations: [Operation]
     }
 
 Control {
@@ -439,15 +442,17 @@ Control {
 TypedParameter =
     AngleF64Radians { value: Float64 }
 
-Condition =
-    BitEquals { bit: ClbitId, value: Bool }
+ClassicalExpression =
+    Literal { value: Bool }
+  | Bit { index: ClbitId }
   | SliceEquals { bits: [ClbitId], value: UInt64 }
-  | And { terms: [Condition] }
-  | Or { terms: [Condition] }
-  | Not { term: Condition }
+  | Not { operand: ClassicalExpression }
+  | And { left: ClassicalExpression, right: ClassicalExpression }
+  | Or { left: ClassicalExpression, right: ClassicalExpression }
+  | Xor { left: ClassicalExpression, right: ClassicalExpression }
 ```
 
-The schema above is intentionally restrictive. Empty `else_ops` means no else branch. A `SliceEquals` list is interpreted with its first element as the least-significant bit; duplicate bit IDs are invalid.
+The schema above is intentionally restrictive. Empty `else_ops` means no else branch. A `SliceEquals` list is interpreted with its first element as the least-significant bit; it must be non-empty, duplicate bit IDs are invalid, and the comparison value must fit the slice width.
 
 ### 11.1 Metadata
 
@@ -470,7 +475,7 @@ A circuit is valid only if all applicable checks pass.
 - Non-negative counts within implementation limits.
 - Every operation is a recognized operation variant.
 - The current Rust QCI validator preserves required/optional feature declarations but does not decide backend support. QSim request preflight MUST reject unsupported required features before execution.
-- Every present `op_id` is unique within the circuit's implemented operation list.
+- Every present `op_id` is unique across the complete circuit, including nested and mutually exclusive branches.
 - Source-span validation applies only if/when the deferred source-metadata extension is implemented.
 
 ### 12.2 Gate checks
@@ -488,7 +493,7 @@ A circuit is valid only if all applicable checks pass.
 - Measurement qubit and classical target are in range.
 - Reset qubit is in range.
 - Classical bit writes are well-defined and ordered.
-- Any condition reads only declared classical bits.
+- Every condition reads only declared classical bits; slice comparisons are non-empty, contain no duplicate bit IDs, and use values that fit the slice width.
 
 ### 12.4 Condition checks
 
@@ -496,7 +501,7 @@ A circuit is valid only if all applicable checks pass.
 - `SliceEquals` has at least one bit, no duplicates, and a value that fits the slice width.
 - `And` and `Or` contain at least one term.
 - `Not` contains exactly one term.
-- Nesting depth is within configured parser/validator limits.
+- Nested IfElse depth does not exceed the QCI validator limit of 64.
 
 ### 12.5 Resource limits
 
@@ -511,7 +516,7 @@ A backend advertises a machine-readable capability profile. At minimum:
 - maximum supported gate arity;
 - support for controls and negative controls;
 - support for measurement and reset;
-- support for dynamic classical control and maximum nesting depth;
+- support for dynamic classical control and maximum nesting depth (QCI 0.4.0 reference validator limit: 64);
 - supported precision(s);
 - exact-model vs approximate modes;
 - sampling/distribution/state-output capabilities;
@@ -530,7 +535,7 @@ Suggested initial backend profiles:
 | CZ / SWAP | Yes | Yes | Yes |
 | Z measurement | Yes | Yes | Backend-dependent; trajectory or contraction support required |
 | Reset | Yes, trajectory/density semantics | Yes, supported tableau semantics | Backend-dependent |
-| Dynamic if | Later milestone | Later milestone | Later milestone |
+| Dynamic if | Yes in QSim reference trajectory | Yes in QSim stabilizer | Backend-dependent |
 | Approximate truncation | No in exact mode | Not applicable to tableau exact mode | Optional later feature |
 
 The table is a proposed capability target. Implementations must publish actual capabilities rather than copying this table before support exists.
@@ -644,11 +649,12 @@ The IR implementation MUST include tests for:
 
 ### 16.3 Dynamic control
 
-- A condition reads the latest value of a classical bit at the point of execution.
+- A condition reads the latest value of a classical bit or bit slice at the point of execution.
+- Literal, bit, slice-equality, NOT, AND, OR, and XOR expressions evaluate correctly.
 - The selected branch alone executes.
 - An unselected branch has no state or classical-store effect.
-- Nested conditions obey the specified evaluation order.
-- Out-of-range classical references are rejected before execution.
+- Nested conditions obey the specified evaluation order and depth limit.
+- Out-of-range classical references and invalid slices are rejected before execution.
 
 ### 16.4 Serialization and validation
 
@@ -721,7 +727,7 @@ The IR is designed to support incremental implementation.
 
 ### IR-0: Semantic core
 
-**Implementation status:** The implemented straight-line QCI 0.3.0 core, including typed symbolic gate parameters and explicit binding/evaluation, is the accepted semantic baseline. The Rust crate provides QCI-SemVer-identified circuit/operation types, structural validation, Clifford classification, symbolic parameter resolution, and an optional SemVer-governed rkyv archive encoding. Execution is outside QCI and is implemented in QSim. Structured dynamic control and source metadata remain proposed/deferred and are not part of the current Rust API.
+**Implementation status:** The implemented QCI 0.4.0 core includes typed symbolic gate parameters, explicit binding/evaluation, structured classical IfElse operations, boolean conditions, recursive validation, and an optional SemVer-governed rkyv archive encoding. Execution is outside QCI and is implemented in QSim. Source metadata, general classical arithmetic, and loops remain deferred.
 
 - Define circuit and operation data types identified by QCI SemVer.
 - Implement range, arity, uniqueness, and parameter validation.
@@ -749,10 +755,12 @@ The IR is designed to support incremental implementation.
 
 ### IR-3: Dynamic conditions
 
-- Add structured `if`, condition validation, and branch execution.
-- Add backend capability checks and dynamic-circuit conformance tests.
+**Implementation status:** QCI 0.4.0 implements structured IfElse, boolean and bit-slice conditions, feature validation, and bounded nested branches. QSim implements selected-branch execution in both the state-vector trajectory and stabilizer backends, with backend preflight.
 
-**Exit criteria:** A backend either correctly executes supported dynamic circuits or rejects them before execution.
+- Extend frontend import/export support for dynamic conditions.
+- Add further backend implementations and cross-language conformance fixtures.
+
+**Exit criteria:** Each backend either correctly executes supported dynamic circuits or rejects them before execution.
 
 ### IR-4: Interchange and compiler integration
 
@@ -764,7 +772,7 @@ The IR is designed to support incremental implementation.
 
 ## 20. Explicitly deferred features
 
-The following remain outside QCI 0.3.0 and require future proposals:
+The following remain outside QCI 0.4.0 and require future proposals:
 
 - Arbitrary classical arithmetic and typed classical variables.
 - Loops, while loops, and general control flow.
@@ -784,7 +792,7 @@ These features may be added through versioned extensions. They must not be repre
 
 ## 21. Design decisions summary
 
-| Topic | QCI 0.3.0 decision |
+| Topic | QCI 0.4.0 decision |
 |---|---|
 | Qubit IDs | Zero-based, persistent logical IDs |
 | State-vector bit order | q0 is least-significant bit |
@@ -797,7 +805,7 @@ These features may be added through versioned extensions. They must not be repre
 | Measurement result | Overwrites one classical bit |
 | RNG | Supplied by execution request/runtime, not stored in circuit |
 | Reset | Discard subsystem and prepare it in $\lvert 0\rangle$ |
-| Dynamic control | Structured if, optional feature |
+| Dynamic control | Structured IfElse with typed boolean conditions, required feature `dynamic.classical_if`; maximum nesting depth 64 |
 | Barrier | Scheduling/order constraint, no state effect |
 | Global phase | No standalone operation; equivalence contract explicit |
 | In-process communication | Direct typed Rust values/references; no serialization |
