@@ -69,24 +69,24 @@ This is an operational ordering, not a substitute for checking each crate's actu
 
 The following versions are read from the current default-branch manifests. They are candidate versions only; they are not yet associated with release tags or registry uploads.
 
-| Repository | Registry package | Candidate version |
-|---|---|---:|
-| `qci` | `quosep-qci` | `0.4.0` |
-| `qproof` | `quosep-qproof-catalog` | `0.3.0` |
-| `qdb` | `quosep-qdb` | `0.2.0` |
-| `qexperiment` | `quosep-qexperiment` | `0.2.0` |
-| `qsim` | `quosep-qsim` | `0.4.0` |
-| `qcec` | `quosep-qcec` | `0.2.0` |
-| `openqasm3-layer` | `quosep-openqasm3-layer` | `0.1.2` |
-| `qshrink` | `quosep-qshrink` | `0.4.4` |
-| `qopt` | `quosep-qopt` | `0.4.2` |
-| `qplanner` | `quosep-qplanner` | `0.3.0` |
-| `parallel` | `quosep-parallel` | `0.1.4` |
-| `qcuda` | `quosep-qcuda` | `0.1.4` |
-| `qreport` | `quosep-qreport` | `0.4.1` |
-| `pyquosep` | PyPI: `pyquosep` | `0.2.2` |
+| Repository | Registry package | Candidate version | Current `main` commit |
+|---|---|---:|---|
+| `qci` | `quosep-qci` | `0.4.0` | `1da3b393f966` |
+| `qproof` | `quosep-qproof-catalog` | `0.3.0` | `934403724b84` |
+| `qdb` | `quosep-qdb` | `0.2.0` | `54ff1e1edb1e` |
+| `qexperiment` | `quosep-qexperiment` | `0.2.0` | `06ce95f9d2dd` |
+| `qsim` | `quosep-qsim` | `0.4.0` | `2715c305e525` |
+| `qcec` | `quosep-qcec` | `0.2.0` | `6cf701cbdbf0` |
+| `openqasm3-layer` | `quosep-openqasm3-layer` | `0.1.2` | `713e998ecae0` |
+| `qshrink` | `quosep-qshrink` | `0.4.4` | `9937e8d29aca` |
+| `qopt` | `quosep-qopt` | `0.4.2` | `5b0fda227466` |
+| `qplanner` | `quosep-qplanner` | `0.3.0` | `18c7c96219a3` |
+| `parallel` | `quosep-parallel` | `0.1.4` | `f67863a2434f` |
+| `qcuda` | `quosep-qcuda` | `0.1.4` | `7e018b23985c` |
+| `qreport` | `quosep-qreport` | `0.4.1` | `0eaf185b92e6` |
+| `pyquosep` | PyPI: `pyquosep` | `0.2.2` | `fa6afbab7824` |
 
-The `pyquosep` Rust extension crate is independently versioned as `0.5.1`; it is not the PyPI distribution version.
+The `pyquosep` Rust extension crate is independently versioned as `0.5.1`; it is not the PyPI distribution version. Commit values in the table are abbreviated for readability; use the full Git SHA from the repository when creating a tag.
 
 A Git reference and GitHub Releases inventory check on 2026-12-12 found no release tags or GitHub Releases in any of the 13 Rust component repositories or in `pyquosep`. Therefore, no `vX.Y.Z` release tag is ready for the manual publishing workflows yet. Before creating tags, freeze each repository's release commit, verify its package version and dependency graph, and confirm that the commit's CI is green. Create each tag only on that reviewed commit.
 
