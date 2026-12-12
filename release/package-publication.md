@@ -55,12 +55,25 @@ This is an operational ordering, not a substitute for checking each crate's actu
 
 ## Current preparation gates
 
-The repositories are being prepared incrementally. The following CI checks have been added:
+All 13 Rust crate repositories currently in the Quosep release set run `cargo package --list` in CI:
 
-- `qci`: `cargo package --list` validates the crate's package file selection.
-- `pyquosep`: CI builds a maturin source distribution and wheel, then runs `twine check` against both.
+- `qci`
+- `qcuda`
+- `qopt`
+- `qplanner`
+- `qreport`
+- `qproof`
+- `qshrink`
+- `parallel`
+- `qcec`
+- `qsim`
+- `openqasm3-layer`
+- `qdb`
+- `qexperiment`
 
-These checks do not themselves publish anything and do not prove that every downstream dependency is already available on a registry. Each component's CI must pass on the exact commit intended for release.
+The `pyquosep` CI builds a maturin source distribution and wheel, validates both with `twine check`, installs the wheel, and runs the Python test suite across Python 3.9, 3.11, and 3.13.
+
+These checks do not themselves publish anything and do not prove that every downstream dependency is already available on a registry. Each component's CI must pass on the exact commit intended for release. A package-list check also does not replace a full `cargo package` or `cargo publish --dry-run` once registry dependencies are available.
 
 ## Release record
 
