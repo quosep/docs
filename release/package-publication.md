@@ -21,7 +21,8 @@ Before publishing a crate:
 1. Confirm the package name and version are available and correct.
 2. Confirm `license`, `repository`, `description`, `readme`, and package contents.
 3. Run `cargo package --list` and inspect the result.
-4. Run `cargo package` / `cargo publish --dry-run` when all registry dependencies are available.
+4. Run `cargo package --no-verify --allow-dirty` to assemble the distributable archive and validate Cargo's packaging metadata without compiling the extracted archive.
+5. Run `cargo package` / `cargo publish --dry-run` when all registry dependencies are available.
 5. Publish dependencies before dependents. Do not publish a dependent while any required Quosep crate version is absent from crates.io.
 
 A published crate version is immutable. Treat the final review as mandatory; corrections require a new version.
@@ -55,7 +56,7 @@ This is an operational ordering, not a substitute for checking each crate's actu
 
 ## Current preparation gates
 
-All 13 Rust crate repositories currently in the Quosep release set run `cargo package --list` in CI:
+All 13 Rust crate repositories currently in the Quosep release set run `cargo package --list` and `cargo package --no-verify --allow-dirty` in CI:
 
 - `qci`
 - `qcuda`
@@ -73,7 +74,7 @@ All 13 Rust crate repositories currently in the Quosep release set run `cargo pa
 
 The `pyquosep` CI builds a maturin source distribution and test wheel, validates both with `twine check`, installs the test wheel, and runs the Python test suite across Python 3.9, 3.11, and 3.13. A separate build matrix validates platform wheels for Linux, macOS, and Windows on those three CPython versions.
 
-These checks do not themselves publish anything and do not prove that every downstream dependency is already available on a registry. Each component's CI must pass on the exact commit intended for release. A package-list check also does not replace a full `cargo package` or `cargo publish --dry-run` once registry dependencies are available.
+These checks do not themselves publish anything and do not prove that every downstream dependency is already available on a registry. Each component's CI must pass on the exact commit intended for release. The archive-assembly check skips compilation of the extracted archive; it does not replace a full `cargo package` or `cargo publish --dry-run` once registry dependencies are available.
 
 ## Release record
 
