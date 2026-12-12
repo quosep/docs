@@ -56,7 +56,7 @@ This is an operational ordering, not a substitute for checking each crate's actu
 
 ## Current preparation gates
 
-All 13 Rust crate repositories currently in the Quosep release set run `cargo package --list` in CI. The dependency-independent foundations `qci`, `qdb`, and `qexperiment` also run `cargo package --no-verify --allow-dirty` to assemble an archive without compiling the extracted package. `qproof` and downstream crates defer archive assembly until their Quosep dependencies are available from crates.io:
+All 13 Rust crate repositories currently in the Quosep release set run `cargo package --list` in CI. The dependency-independent foundations `qci` and `qdb` also run `cargo package --no-verify` to assemble an archive without compiling the extracted package. `qexperiment` retains its existing format-on-CI workflow, so its package-list check allows the formatter's working-tree changes and archive assembly is deferred until formatting is committed. `qproof` and downstream crates defer archive assembly until their Quosep dependencies are available from crates.io:
 
 - `qci`
 - `qcuda`
