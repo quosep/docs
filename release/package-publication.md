@@ -29,7 +29,7 @@ A published crate version is immutable. Treat the final review as mandatory; cor
 
 ### PyPI
 
-The Python distribution is built with maturin. The Python project version in `pyproject.toml` and the Rust extension crate version in `Cargo.toml` are separate package metadata values and MUST NOT be synchronized automatically. The Python distribution version is controlled by PEP 621 metadata in `pyproject.toml`.
+The Python distribution is built with maturin and published as `pyquosep` under the approved PyPI organization `quosep` (organization approval is already complete). The Python project version in `pyproject.toml` and the Rust extension crate version in `Cargo.toml` are separate package metadata values and MUST NOT be synchronized automatically. The Python distribution version is controlled by PEP 621 metadata in `pyproject.toml`.
 
 Before publishing:
 
@@ -37,7 +37,16 @@ Before publishing:
 2. Install and test the built wheel in a clean environment.
 3. Validate the distribution metadata with `twine check`.
 4. Confirm that all Quosep Rust crate dependencies required by the source build have already been published.
-5. Configure PyPI Trusted Publishing for the exact repository and release workflow, then verify the GitHub `pypi` environment configuration.
+5. Configure PyPI Trusted Publishing for the exact repository and release workflow, then verify the GitHub `pypi` environment configuration. Organization approval does not by itself configure a publisher for a project; each distribution needs its own project-level trusted-publisher association.
+
+For the current `pyquosep` project, the intended GitHub Trusted Publisher configuration is:
+
+- Owner: `quosep`
+- Repository: `pyquosep`
+- Workflow filename: `publish.yml` (to be added only after the release workflow is reviewed)
+- GitHub environment: `pypi`
+
+The GitHub workflow must grant `id-token: write` only to the isolated upload job and use the PyPA publishing action without long-lived PyPI credentials. Protect the `pypi` environment with required reviewer approval and restrict deployments to the intended release tags.
 
 Use PyPI Trusted Publishing (OIDC) rather than long-lived API tokens. The publishing job should be isolated from build jobs and receive only the permissions required to upload the already-built distributions.
 
@@ -71,6 +80,8 @@ All 13 Rust crate repositories currently in the Quosep release set run `cargo pa
 - `openqasm3-layer`
 - `qdb`
 - `qexperiment`
+
+The PyPI organization `quosep` has been created and approved. This establishes the organization prerequisite, but the `pyquosep` project-level Trusted Publisher and GitHub environment protection still need to be configured before any upload. No publishing workflow is enabled yet.
 
 The `pyquosep` CI builds a maturin source distribution and test wheel, validates both with `twine check`, installs the test wheel, and runs the Python test suite across Python 3.9, 3.11, and 3.13. A separate matrix is configured for Linux, macOS, and Windows wheels on those three CPython versions. In the latest checked run, Linux and Windows wheel jobs passed, but all macOS jobs were cancelled before their build steps produced logs; macOS wheel validation therefore remains pending.
 
