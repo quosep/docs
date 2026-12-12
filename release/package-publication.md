@@ -43,10 +43,10 @@ For the current `pyquosep` project, the intended GitHub Trusted Publisher config
 
 - Owner: `quosep`
 - Repository: `pyquosep`
-- Workflow filename: `publish.yml` (to be added only after the release workflow is reviewed)
+- Workflow filename: `.github/workflows/publish.yml` (manual dispatch; added in the `pyquosep` repository)
 - GitHub environment: `pypi`
 
-The GitHub workflow must grant `id-token: write` only to the isolated upload job and use the PyPA publishing action without long-lived PyPI credentials. Protect the `pypi` environment with required reviewer approval and restrict deployments to the intended release tags.
+The GitHub workflow grants `id-token: write` only to the isolated upload job and uses the PyPA publishing action without long-lived PyPI credentials. The workflow is manual-dispatch only, builds and validates distributions for the selected existing tag, and uploads only when the operator enters the exact confirmation value `publish`. Protect the `pypi` environment with required reviewer approval and restrict deployments to the intended release tags before enabling uploads.
 
 Use PyPI Trusted Publishing (OIDC) rather than long-lived API tokens. The publishing job should be isolated from build jobs and receive only the permissions required to upload the already-built distributions.
 
