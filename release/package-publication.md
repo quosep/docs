@@ -70,7 +70,7 @@ This is an operational ordering, not a substitute for checking each crate's actu
 
 ## Release candidate inventory (snapshot: 2026-12-12)
 
-The following versions are read from the current default-branch manifests. They are candidate versions only; they are not yet associated with release tags or registry uploads.
+The following versions are read from the release-tagged commits. All listed Git tags have been verified; none of the listed versions has been uploaded to a package registry.
 
 | Repository | Release tag | Registry package | Version | Tag target commit |
 |---|---|---|---:|---|
