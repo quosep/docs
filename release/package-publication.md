@@ -1,0 +1,77 @@
+# Package publication runbook
+
+This document defines the release preparation and publication sequence for the independently versioned Quosep Rust crates and the Python distribution.
+
+## Scope
+
+- Rust components are published to crates.io under their existing crate names.
+- The Python binding is published to PyPI as `pyquosep`.
+- Publishing is a deliberate maintainer action. CI may validate and build distributions, but ordinary pushes MUST NOT publish packages.
+- A package MUST NOT be published until its source revision, component version, package contents, dependency availability, and release notes have been reviewed.
+- Do not create or upload a release merely to test the workflow. Registry publication is a public release action, not a CI smoke test.
+
+## Registry constraints
+
+### crates.io
+
+Every normal dependency of a published crate must be resolvable from crates.io. A Git dependency may be retained for repository development only when the manifest also declares the corresponding registry `version`; the registry package is resolved through that version after publication.
+
+Before publishing a crate:
+
+1. Confirm the package name and version are available and correct.
+2. Confirm `license`, `repository`, `description`, `readme`, and package contents.
+3. Run `cargo package --list` and inspect the result.
+4. Run `cargo package` / `cargo publish --dry-run` when all registry dependencies are available.
+5. Publish dependencies before dependents. Do not publish a dependent while any required Quosep crate version is absent from crates.io.
+
+A published crate version is immutable. Treat the final review as mandatory; corrections require a new version.
+
+### PyPI
+
+The Python distribution is built with maturin. The Python project version in `pyproject.toml` and the Rust extension crate version in `Cargo.toml` are separate package metadata values and MUST NOT be synchronized automatically. The Python distribution version is controlled by PEP 621 metadata in `pyproject.toml`.
+
+Before publishing:
+
+1. Build both the source distribution and platform wheels.
+2. Install and test the built wheel in a clean environment.
+3. Validate the distribution metadata with `twine check`.
+4. Confirm that all Quosep Rust crate dependencies required by the source build have already been published.
+5. Configure PyPI Trusted Publishing for the exact repository and release workflow, then verify the GitHub `pypi` environment configuration.
+
+Use PyPI Trusted Publishing (OIDC) rather than long-lived API tokens. The publishing job should be isolated from build jobs and receive only the permissions required to upload the already-built distributions.
+
+## Dependency publication order
+
+The following stages are a practical topological order for the current component graph. Components within a stage may be released independently when their dependencies are available.
+
+1. **Foundations:** `qci`, `qproof`, `qdb`, `qexperiment`.
+2. **QCI consumers:** `qsim`, `qcec`, `openqasm3-layer`.
+3. **Optimization:** `qshrink`, `qopt`.
+4. **Execution and planning:** `qplanner`, `parallel`, `qcuda`.
+5. **Reporting:** `qreport`.
+6. **Python binding:** `pyquosep`.
+
+This is an operational ordering, not a substitute for checking each crate's actual `Cargo.toml` dependency graph at release time. Optional normal dependencies also need published registry versions when included in a published manifest.
+
+## Current preparation gates
+
+The repositories are being prepared incrementally. The following CI checks have been added:
+
+- `qci`: `cargo package --list` validates the crate's package file selection.
+- `pyquosep`: CI builds a maturin source distribution and wheel, then runs `twine check` against both.
+
+These checks do not themselves publish anything and do not prove that every downstream dependency is already available on a registry. Each component's CI must pass on the exact commit intended for release.
+
+## Release record
+
+For every published component, record:
+
+- component name and SemVer;
+- source repository and immutable commit SHA;
+- registry URL and published artifact/version;
+- release date;
+- dependency versions used;
+- CI workflow run for the release commit;
+- any compatibility notes or migration instructions.
+
+The component's SemVer remains the authoritative compatibility version. Commit SHAs and build details are provenance, not additional version schemes.
