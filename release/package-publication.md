@@ -21,9 +21,9 @@ Before publishing a crate:
 1. Confirm the package name and version are available and correct.
 2. Confirm `license`, `repository`, `description`, `readme`, and package contents.
 3. Run `cargo package --list` and inspect the result.
-4. Run `cargo package --no-verify --allow-dirty` to assemble the distributable archive and validate Cargo's packaging metadata without compiling the extracted archive.
+4. Once all registry dependencies are available, run `cargo package --no-verify` to assemble the distributable archive and validate Cargo's packaging metadata without compiling the extracted archive.
 5. Run `cargo package` / `cargo publish --dry-run` when all registry dependencies are available.
-5. Publish dependencies before dependents. Do not publish a dependent while any required Quosep crate version is absent from crates.io.
+6. Publish dependencies before dependents. Do not publish a dependent while any required Quosep crate version is absent from crates.io.
 
 A published crate version is immutable. Treat the final review as mandatory; corrections require a new version.
 
