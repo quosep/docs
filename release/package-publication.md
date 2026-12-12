@@ -41,12 +41,15 @@ Before publishing:
 4. Confirm that all Quosep Rust crate dependencies required by the source build have already been published.
 5. Configure PyPI Trusted Publishing for the exact repository and release workflow, then verify the GitHub `pypi` environment configuration. Organization approval does not by itself configure a publisher for a project; each distribution needs its own project-level trusted-publisher association.
 
-For the current `pyquosep` project, the intended GitHub Trusted Publisher configuration is:
+For `pyquosep`, register the GitHub Trusted Publisher with:
 
+- PyPI project name: `pyquosep`
 - Owner: `quosep`
 - Repository: `pyquosep`
 - Workflow filename: `publish.yml`
 - GitHub environment: `pypi`
+
+If the PyPI project does not exist yet, create this as a **pending publisher** from the account-level Publishing page (`https://pypi.org/manage/account/publishing/`); the first successful OIDC upload creates the project. If the project already exists and is controlled by the Quosep organization, configure the publisher from that project's Publishing settings instead. The approved `quosep` PyPI organization and the project-level/pending publisher are separate setup steps.
 
 The GitHub workflow grants `id-token: write` only to the isolated upload job and uses the PyPA publishing action without long-lived PyPI credentials. The workflow is manual-dispatch only, builds and validates distributions for the selected existing tag, and uploads only when the operator enters the exact confirmation value `publish`. Protect the `pypi` environment with required reviewer approval and restrict deployments to the intended release tags before enabling uploads.
 
@@ -69,28 +72,28 @@ This is an operational ordering, not a substitute for checking each crate's actu
 
 The following versions are read from the current default-branch manifests. They are candidate versions only; they are not yet associated with release tags or registry uploads.
 
-| Repository | Registry package | Candidate version | Current `main` commit |
-|---|---|---:|---|
-| `qci` | `quosep-qci` | `0.4.0` | `1da3b393f966` |
-| `qproof` | `quosep-qproof-catalog` | `0.3.0` | `934403724b84` |
-| `qdb` | `quosep-qdb` | `0.2.0` | `54ff1e1edb1e` |
-| `qexperiment` | `quosep-qexperiment` | `0.2.0` | `06ce95f9d2dd` |
-| `qsim` | `quosep-qsim` | `0.4.0` | `2715c305e525` |
-| `qcec` | `quosep-qcec` | `0.2.0` | `6cf701cbdbf0` |
-| `openqasm3-layer` | `quosep-openqasm3-layer` | `0.1.2` | `713e998ecae0` |
-| `qshrink` | `quosep-qshrink` | `0.4.4` | `9937e8d29aca` |
-| `qopt` | `quosep-qopt` | `0.4.2` | `5b0fda227466` |
-| `qplanner` | `quosep-qplanner` | `0.3.0` | `18c7c96219a3` |
-| `parallel` | `quosep-parallel` | `0.1.4` | `f67863a2434f` |
-| `qcuda` | `quosep-qcuda` | `0.1.4` | `7e018b23985c` |
-| `qreport` | `quosep-qreport` | `0.4.1` | `0eaf185b92e6` |
-| `pyquosep` | PyPI: `pyquosep` | `0.2.2` | `fa6afbab7824` |
+| Repository | Release tag | Registry package | Version | Tag target commit |
+|---|---|---|---:|---|
+| `qci` | `v0.4.0` | `quosep-qci` | `0.4.0` | `1da3b393f966` |
+| `qproof` | `v0.3.0` | `quosep-qproof-catalog` | `0.3.0` | `934403724b84` |
+| `qdb` | `v0.2.0` | `quosep-qdb` | `0.2.0` | `54ff1e1edb1e` |
+| `qexperiment` | `v0.2.0` | `quosep-qexperiment` | `0.2.0` | `06ce95f9d2dd` |
+| `qsim` | `v0.4.0` | `quosep-qsim` | `0.4.0` | `2715c305e525` |
+| `qcec` | `v0.2.0` | `quosep-qcec` | `0.2.0` | `6cf701cbdbf0` |
+| `openqasm3-layer` | `v0.1.2` | `quosep-openqasm3-layer` | `0.1.2` | `713e998ecae0` |
+| `qshrink` | `v0.4.4` | `quosep-qshrink` | `0.4.4` | `9937e8d29aca` |
+| `qopt` | `v0.4.2` | `quosep-qopt` | `0.4.2` | `5b0fda227466` |
+| `qplanner` | `v0.3.0` | `quosep-qplanner` | `0.3.0` | `18c7c96219a3` |
+| `parallel` | `v0.1.4` | `quosep-parallel` | `0.1.4` | `f67863a2434f` |
+| `qcuda` | `v0.1.4` | `quosep-qcuda` | `0.1.4` | `7e018b23985c` |
+| `qreport` | `v0.4.1` | `quosep-qreport` | `0.4.1` | `0eaf185b92e6` |
+| `pyquosep` | `v0.2.2` | PyPI: `pyquosep` | `0.2.2` | `fa6afbab7824` |
 
 The `pyquosep` Rust extension crate is independently versioned as `0.5.1`; it is not the PyPI distribution version. Commit values in the table are abbreviated for readability; use the full Git SHA from the repository when creating a tag.
 
-A Git reference and GitHub Releases inventory check on 2026-12-12 found no release tags or GitHub Releases in any of the 13 Rust component repositories or in `pyquosep`. Therefore, no `vX.Y.Z` release tag is ready for the manual publishing workflows yet. Before creating tags, freeze each repository's release commit, verify its package version and dependency graph, and confirm that the commit's CI is green. Create each tag only on that reviewed commit.
+All 14 release tags listed above were created and then verified against GitHub's `git/ref/tags` API on 2026-12-12. Each tag points to the intended release commit shown in the table. The release tags are immutable release candidates; do not move or recreate them to pick up later changes. No GitHub Release objects or registry uploads are implied by the presence of these Git tags.
 
-The observed CI runs for `pyquosep` (run 48911117787), `qexperiment` (run 48911557099), and `qcec` (run 48911561750) completed successfully. The `pyquosep` run covered the Python test matrix and the Linux/macOS/Windows wheel matrix for CPython 3.9, 3.11, and 3.13. This is CI validation only; it did not create tags or upload packages.
+CI checks for the exact tag target commits completed successfully across the release set. The previously unqueried runs were confirmed by the maintainer with `gh run list`: QProof Lean CI run 48911251367, QOpt Rust CI run 48911176533, and QReport CI run 48911192912 all succeeded. The `pyquosep` run 48911117787 covered the Python test matrix and Linux/macOS/Windows wheel builds for CPython 3.9, 3.11, and 3.13. CI validation does not publish packages.
 
 ## Current preparation gates
 
@@ -106,7 +109,9 @@ All 13 Rust crate repositories currently in the Quosep release set run `cargo pa
 - `qcec`
 - `openqasm3-layer`
 
-The PyPI organization `quosep` has been created and approved. The `pyquosep` project-level Trusted Publisher and GitHub environment protection still need to be configured before any upload. The manual-dispatch publishing workflow is present, but it has not been used to upload a distribution.
+The PyPI organization `quosep` has been created and approved. The `pyquosep` Pending Publisher (or project-level Trusted Publisher, if the project has already been created) and GitHub `pypi` environment protection still need to be configured before any upload. The manual-dispatch publishing workflow is present, but it has not been used to upload a distribution.
+
+For crates.io, the first release of each crate must be uploaded manually before that crate's Trusted Publisher can be registered. After the first version is published, add a Trusted Publisher for that crate using owner `quosep`, the matching repository name, workflow `publish.yml`, and environment `crates-io`. The existing GitHub workflow's OIDC publish job is therefore intended for subsequent versions, not the first upload. Keep the confirmation input at its default `no` while validating the archive; a successful validation run is not a publication.
 
 The `pyquosep` CI builds a maturin source distribution and test wheel, validates metadata, installs the wheel, checks typing metadata and optional Qiskit integration, and runs the Python test suite across Python 3.9, 3.11, and 3.13. A separate matrix builds Linux, macOS, and Windows wheels for those three CPython versions. The run observed on 2026-12-12 completed successfully across the full matrix.
 
