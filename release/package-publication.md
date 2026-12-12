@@ -71,7 +71,7 @@ All 13 Rust crate repositories currently in the Quosep release set run `cargo pa
 - `qdb`
 - `qexperiment`
 
-The `pyquosep` CI builds a maturin source distribution and wheel, validates both with `twine check`, installs the wheel, and runs the Python test suite across Python 3.9, 3.11, and 3.13.
+The `pyquosep` CI builds a maturin source distribution and test wheel, validates both with `twine check`, installs the test wheel, and runs the Python test suite across Python 3.9, 3.11, and 3.13. A separate build matrix validates platform wheels for Linux, macOS, and Windows on those three CPython versions.
 
 These checks do not themselves publish anything and do not prove that every downstream dependency is already available on a registry. Each component's CI must pass on the exact commit intended for release. A package-list check also does not replace a full `cargo package` or `cargo publish --dry-run` once registry dependencies are available.
 
