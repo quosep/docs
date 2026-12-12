@@ -21,9 +21,11 @@ Before publishing a crate:
 1. Confirm the package name and version are available and correct.
 2. Confirm `license`, `repository`, `description`, `readme`, and package contents.
 3. Run `cargo package --list` and inspect the result.
-4. Once all registry dependencies are available, run `cargo package --no-verify` to assemble the distributable archive and validate Cargo's packaging metadata without compiling the extracted archive.
+4. Once all registry dependencies are available, run `cargo package --no-verify` to assemble the distributable archive without compiling the extracted archive.
 5. Run `cargo package` / `cargo publish --dry-run` when all registry dependencies are available.
 6. Publish dependencies before dependents. Do not publish a dependent while any required Quosep crate version is absent from crates.io.
+
+The Rust repositories have a manual-dispatch `.github/workflows/publish.yml` workflow. It validates a stable SemVer tag against `Cargo.toml` and assembles the crate archive by default. The publish job is gated by the exact input `publish`, uses the `crates-io` GitHub environment, and obtains a short-lived credential through `rust-lang/crates-io-auth-action` (OIDC); no long-lived registry token is stored in the workflow. Configure a matching crates.io Trusted Publisher for each crate after its first version has been published. crates.io requires that initial publication before a Trusted Publisher can be registered. Protect the GitHub `crates-io` environment with reviewer approval and release restrictions before enabling the publish path.
 
 A published crate version is immutable. Treat the final review as mandatory; corrections require a new version.
 
@@ -43,7 +45,7 @@ For the current `pyquosep` project, the intended GitHub Trusted Publisher config
 
 - Owner: `quosep`
 - Repository: `pyquosep`
-- Workflow filename: `.github/workflows/publish.yml` (manual dispatch; added in the `pyquosep` repository)
+- Workflow filename: `publish.yml`
 - GitHub environment: `pypi`
 
 The GitHub workflow grants `id-token: write` only to the isolated upload job and uses the PyPA publishing action without long-lived PyPI credentials. The workflow is manual-dispatch only, builds and validates distributions for the selected existing tag, and uploads only when the operator enters the exact confirmation value `publish`. Protect the `pypi` environment with required reviewer approval and restrict deployments to the intended release tags before enabling uploads.
@@ -56,16 +58,16 @@ The following stages are a practical topological order for the current component
 
 1. **Foundations:** `qci`, `qproof`, `qdb`, `qexperiment`.
 2. **QCI consumers:** `qsim`, `qcec`, `openqasm3-layer`.
-3. **Optimization:** `qshrink`, `qopt`.
-4. **Execution and planning:** `qplanner`, `parallel`, `qcuda`.
-5. **Reporting:** `qreport`.
-6. **Python binding:** `pyquosep`.
+3. **Optimization:** `qshrink`, `qopt` (both depend on the QCI consumer layer; `qshrink` also requires `qsim`).
+4. **Execution and planning:** `qplanner`, `parallel`, `qcuda` (each requires `qci` and `qsim`).
+5. **Reporting:** `qreport` (optional integrations reference `qplanner`, `qopt`, `qshrink`, and `qexperiment`).
+6. **Python binding:** `pyquosep` after the Rust packages it consumes are available on crates.io.
 
 This is an operational ordering, not a substitute for checking each crate's actual `Cargo.toml` dependency graph at release time. Optional normal dependencies also need published registry versions when included in a published manifest.
 
 ## Current preparation gates
 
-All 13 Rust crate repositories currently in the Quosep release set run `cargo package --list` in CI. The dependency-independent foundations `qci`, `qdb`, `qexperiment`, and `qproof` run `cargo package --no-verify` to assemble an archive without compiling the extracted package. `qexperiment` retains its existing format-on-CI workflow, so both package-list and archive-assembly checks allow the formatter's working-tree changes. QProof's QCI reference is a dev-dependency without a registry version; Cargo excludes such Git dev-dependencies from the published manifest. Downstream crates with normal Quosep dependencies defer archive assembly until those dependencies are available from crates.io:
+All 13 Rust crate repositories currently in the Quosep release set run `cargo package --list` in CI and have a guarded, manual-dispatch crates.io publishing workflow. The dependency-independent foundations `qci`, `qdb`, `qexperiment`, and `qproof` run `cargo package --no-verify` to assemble an archive without compiling the extracted package. `qexperiment` retains its existing format-on-CI workflow, so both package-list and archive-assembly checks allow the formatter's working-tree changes. QProof's QCI reference is a dev-dependency without a registry version; Cargo excludes such Git dev-dependencies from the published manifest. Downstream crates with normal Quosep dependencies defer archive assembly until those dependencies are available from crates.io:
 
 - `qci`
 - `qcuda`
@@ -81,9 +83,9 @@ All 13 Rust crate repositories currently in the Quosep release set run `cargo pa
 - `qdb`
 - `qexperiment`
 
-The PyPI organization `quosep` has been created and approved. This establishes the organization prerequisite, but the `pyquosep` project-level Trusted Publisher and GitHub environment protection still need to be configured before any upload. No publishing workflow is enabled yet.
+The PyPI organization `quosep` has been created and approved. The `pyquosep` project-level Trusted Publisher and GitHub environment protection still need to be configured before any upload. The manual-dispatch publishing workflow is present, but it has not been used to upload a distribution.
 
-The `pyquosep` CI builds a maturin source distribution and test wheel, validates both with `twine check`, installs the test wheel, and runs the Python test suite across Python 3.9, 3.11, and 3.13. A separate matrix is configured for Linux, macOS, and Windows wheels on those three CPython versions. In the latest checked run, Linux and Windows wheel jobs passed, but all macOS jobs were cancelled before their build steps produced logs; macOS wheel validation therefore remains pending.
+The `pyquosep` CI builds a maturin source distribution and test wheel, validates metadata, installs the wheel, checks typing metadata and optional Qiskit integration, and runs the Python test suite across Python 3.9, 3.11, and 3.13. A separate matrix builds Linux, macOS, and Windows wheels for those three CPython versions. The latest observed matrix run was still in progress; do not treat any platform as fully validated until the run completes successfully.
 
 These checks do not themselves publish anything and do not prove that every downstream dependency is already available on a registry. The QExperiment README now documents the crates.io installation form (`quosep-qexperiment = "0.2"`) for use after its release; the repository-development Git form remains available. Each component's CI must pass on the exact commit intended for release. The archive-assembly check skips compilation of the extracted archive; it does not replace a full `cargo package` or `cargo publish --dry-run` once registry dependencies are available. Crates with unpublished Quosep dependencies cannot pass archive assembly yet because Cargo resolves the registry dependency graph during packaging.
 
