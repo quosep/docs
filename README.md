@@ -15,6 +15,7 @@ This repository is the documentation source of truth for the Quosep Quantum Deve
 - [QPlanner design](specifications/qplanner.md) — circuit analysis, backend selection, plan explanations, and selection policy.
 - [QOrchestrator design](specifications/qorchestrator.md) — job lifecycle, bounded scheduling, retries, cancellation, supervision, and distributed evolution.
 - [Roadmap](roadmap/roadmap.md) — proposed phases and exit criteria.
+- [Package publication runbook](release/package-publication.md) — crates.io/PyPI preparation gates, dependency order, and release records.
 - [ADR 0010](decisions/0010-qexperiment-and-research-evidence.md) — dedicated QExperiment ownership and platform-wide research evidence boundaries.
 - [ADR 0001](decisions/0001-serialization-and-distributed-execution.md) — accepted rkyv, Cap'n Proto, and RDMA architecture decisions.
 - [Archived backend draft](archive/backends-draft-0.1.md) — historical draft retained for reference; not normative.
